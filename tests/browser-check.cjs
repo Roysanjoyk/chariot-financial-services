@@ -15,7 +15,8 @@ const fs=require('node:fs');
    await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    assert.equal((await page.goto(origin+'/')).status(),200);
-   const reject=page.locator('#reject-cookies');if(await reject.isVisible())await reject.click();
+   await page.locator('#cb-reject').click();
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('chariot_consent')).analytics),false);
    if(name==='mobile')await page.locator('[data-cf-menu-toggle]').click();
    await page.locator('button[aria-controls="sub-services"]').click();
    const link=page.locator('#sub-services a[href="/making-tax-digital/"]');
@@ -30,6 +31,11 @@ const fs=require('node:fs');
    await page.locator('main a[href="/contact/"]').first().click();
    await page.waitForURL('**/contact/');
    assert.equal(await page.locator('main form').count(),1);
+   const next=await page.locator('main form input[name="_next"]').getAttribute('value');
+   assert.equal(next,'https://chariotfinancialservices.com/contact/thank-you/');
+   // Check the destination without posting any data to FormSubmit.
+   assert.equal((await page.goto(origin+new URL(next).pathname)).status(),200);
+   assert.equal(await page.evaluate(()=>typeof window.gtag),'undefined');
    assert.deepEqual(errors,[]);
    await page.close();
   }
