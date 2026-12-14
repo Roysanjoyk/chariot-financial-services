@@ -171,6 +171,9 @@
     /* =====================================================
        6. SECTIONS
     ===================================================== */
+    .mtd-support { padding-block: clamp(2rem, 4vw, 3.5rem); }
+    .mtd-support .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; }
+    .mtd-support .section-head { flex: 1 1 30rem; margin-bottom: 0; }
     .section-head { max-width: 40rem; margin-bottom: 1.75rem; }
     .section-head h2 { margin-bottom: .5rem; }
     .section-head p { color: var(--muted); }
@@ -483,7 +486,16 @@
         </dl>
       </div>
     </section>
-  <section class="page-section"><div class="page-container"><h2>Making Tax Digital support</h2><p><a href="/making-tax-digital/">Explore Making Tax Digital for Income Tax services, eligibility and quarterly filing fees.</a></p></div></section></main>
+    <section class="bg-paper mtd-support" aria-labelledby="mtd-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="mtd-title">Making Tax Digital support</h2>
+          <p>Check who needs to use Making Tax Digital for Income Tax and what we charge for quarterly filing.</p>
+        </div>
+        <a class="btn btn-outline" href="/making-tax-digital/">Explore Making Tax Digital</a>
+      </div>
+    </section>
+  </main>
 
   <!-- ============================ FOOTER ============================ -->
   <footer class="site-footer bg-navy-dark on-dark">
