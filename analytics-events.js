@@ -34,6 +34,6 @@
       if (stamp > 0 && Date.now() - stamp >= 0 && Date.now() - stamp < 30 * 60000) send("generate_lead");
     } catch {}
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", complete);
-  else complete();
+  if (document.readyState === "complete") complete();
+  else window.addEventListener("load", complete, {once: true});
 })();
