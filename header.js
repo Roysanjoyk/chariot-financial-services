@@ -93,3 +93,6 @@
   if (desktop.addEventListener) desktop.addEventListener("change", onBreakpoint);
   else desktop.addListener(onBreakpoint);
 })();
+
+/* Shared event tracking on pages using the common header. */
+(function () { const s = document.createElement("script"); s.src = "/analytics-events.js"; document.head.appendChild(s); })();

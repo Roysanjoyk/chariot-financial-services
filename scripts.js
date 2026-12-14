@@ -413,9 +413,7 @@
       return;
     }
 
-    if (analyticsRequested) return;
 
-    analyticsRequested = true;
 
     // The consent check happens before any Google script is injected.
     if (!readConsent()?.analytics) {
@@ -428,6 +426,7 @@
 
     if (analyticsScriptAdded) return;
 
+    analyticsRequested = true;
     analyticsScriptAdded = true;
 
     window.dataLayer = window.dataLayer || [];
@@ -440,7 +439,10 @@
 
     window.gtag("js", new Date());
     window.gtag("config", id, {
-      anonymize_ip: true
+      anonymize_ip: true,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      page_location: location.origin + location.pathname
     });
 
     const script = document.createElement("script");
