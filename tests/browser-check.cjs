@@ -1,0 +1,37 @@
+const {chromium}=require('playwright');
+const {spawn}=require('node:child_process');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+(async()=>{
+ const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{stdio:'ignore'});
+ let browser;
+ try {
+  const origin='http://127.0.0.1:8765';
+  for(let i=0;i<40;i++){try{if((await fetch(origin)).ok)break;}catch{} await new Promise(r=>setTimeout(r,250));}
+  browser=await chromium.launch();
+  fs.mkdirSync('browser-screenshots',{recursive:true});
+  for(const [name,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]){
+   const page=await browser.newPage({viewport});
+   await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
+   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   assert.equal((await page.goto(origin+'/')).status(),200);
+   const reject=page.locator('#reject-cookies');if(await reject.isVisible())await reject.click();
+   if(name==='mobile')await page.locator('[data-cf-menu-toggle]').click();
+   await page.locator('button[aria-controls="sub-services"]').click();
+   const link=page.locator('#sub-services a[href="/making-tax-digital/"]');
+   await link.waitFor({state:'visible'});
+   await page.screenshot({path:'browser-screenshots/'+name+'-menu.png'});
+   await link.click();
+   await page.waitForURL('**/making-tax-digital/');
+   assert.match(await page.locator('h1').innerText(),/Making Tax Digital/i);
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://chariotfinancialservices.com/making-tax-digital/');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'Horizontal overflow');
+   await page.screenshot({path:'browser-screenshots/'+name+'-mtd.png',fullPage:true});
+   await page.locator('main a[href="/contact/"]').first().click();
+   await page.waitForURL('**/contact/');
+   assert.equal(await page.locator('main form').count(),1);
+   assert.deepEqual(errors,[]);
+   await page.close();
+  }
+ }finally{if(browser)await browser.close();server.kill();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
