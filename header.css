@@ -176,3 +176,10 @@
 
 /* Keep expanded service menus within the viewport. */
 @media (min-width:75rem){.cf-header__inner{max-width:80rem}.cf-subnav{max-height:calc(100vh - var(--cf-hh) - 1rem);overflow-y:auto;overscroll-behavior:contain}.cf-header .cf-subnav .cf-nav__link{min-height:2.5rem}}
+
+/* Social links shared by the homepage and inner page footers. */
+.site-footer .cf-social{display:flex;flex-wrap:wrap;align-items:center;gap:0 1rem;margin-top:.75rem}
+.site-footer .cf-social a{display:inline-flex;align-items:center;gap:.3rem;min-height:44px;color:#fff;font-size:.95rem;font-weight:600;text-decoration:none}
+.site-footer .cf-social svg{color:#ddb978;flex:none}
+.site-footer .cf-social a:hover,.site-footer .cf-social a:focus-visible{color:#f7d59a;text-decoration:underline;text-underline-offset:.22em}
+.site-footer .cf-social a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
