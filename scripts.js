@@ -403,6 +403,13 @@
     });
   }
 
+  // Only attribute a return from a recent, consented form submission.
+  const leadKey = "cf.enquiry.sent";
+  document.querySelector("form.contact-form")?.addEventListener("submit", () => {
+    if (!readConsent()?.analytics) return;
+    try { sessionStorage.setItem(leadKey, String(Date.now())); } catch {}
+  });
+
   function enableAnalytics() {
     const id = CONFIG.analyticsId;
 
@@ -444,6 +451,16 @@
       allow_ad_personalization_signals: false,
       page_location: location.origin + location.pathname
     });
+
+    if (location.pathname === "/contact/thank-you/") {
+      try {
+        const elapsed = Date.now() - Number(sessionStorage.getItem(leadKey));
+        sessionStorage.removeItem(leadKey);
+        if (elapsed >= 0 && elapsed < 1800000) {
+          window.gtag("event", "generate_lead", { method: "website_form" });
+        }
+      } catch {}
+    }
 
     const script = document.createElement("script");
     script.async = true;
