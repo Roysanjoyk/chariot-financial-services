@@ -12,7 +12,7 @@
   position: absolute; left: 1rem; top: -4rem; z-index: 200;
   padding: .75rem 1rem; border-radius: 2px;
   background: #10243A; color: #F8F6F1; text-decoration: none;
-  font: 500 1rem/1.4 "DM Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font: 500 1rem/1.4 "Source Sans 3", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
 .cf-skip:focus { top: 1rem; }
 
@@ -26,8 +26,8 @@
   --cf-line: rgba(16, 36, 58, .22);
   --cf-hh: 4.5rem;
   --cf-gutter: clamp(1.25rem, 4vw, 2.5rem);
-  --cf-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  --cf-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --cf-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --cf-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
 
   position: sticky; top: 0; z-index: 100;
   background: var(--cf-paper); color: var(--cf-navy);
