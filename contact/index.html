@@ -189,6 +189,8 @@
             </div>
 
             <button class="button button-primary" type="submit">Send request</button>
+            <p id="enquiry-status" role="status" aria-live="polite" style="margin:0;grid-column:1/-1"></p>
+            <p class="form-note" style="grid-column:1/-1">If the thank-you page doesn’t appear, please <a href="mailto:info@chariotfinancialservices.com">email info@chariotfinancialservices.com</a> or call <a href="tel:+447497528077">07497 528077</a> to check your request.</p>
             <p class="form-note">We use the details you give to reply to you. Your message is delivered to us by a form service, FormSubmit. See our <a href="/privacy-policy/">Privacy Policy</a> for details.</p>
           </form>
         </div>
@@ -271,5 +273,38 @@
 
 <script src="/header.js" defer></script>
 <script src="/scripts.js" defer></script>
+<script>
+(() => {
+  const form = document.querySelector("form.contact-form");
+  const status = document.getElementById("enquiry-status");
+  const button = form.querySelector('button[type="submit"]');
+  let pending = false;
+  let timer;
+  function reset(message) {
+    clearTimeout(timer);
+    pending = false;
+    button.disabled = false;
+    button.textContent = "Send request";
+    status.textContent = message;
+    try { sessionStorage.removeItem("cf.enquiry.sent"); } catch {}
+  }
+  form.addEventListener("submit", event => {
+    if (pending) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    if (event.defaultPrevented) return;
+    pending = true;
+    button.disabled = true;
+    button.textContent = "Sending…";
+    status.textContent = "Connecting to FormSubmit. Please complete any verification that appears.";
+    timer = setTimeout(() => reset("We couldn’t confirm your request. Please email or call us before sending again."), 20000);
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) reset("Please check with us before sending the same enquiry again.");
+  });
+})();
+</script>
 </body>
 </html>
