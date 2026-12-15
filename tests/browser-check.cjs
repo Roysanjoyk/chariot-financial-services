@@ -36,6 +36,41 @@ const fs=require('node:fs');
    // Check the destination without posting any data to FormSubmit.
    assert.equal((await page.goto(origin+new URL(next).pathname)).status(),200);
    assert.equal(await page.evaluate(()=>typeof window.gtag),'undefined');
+   // Intercept every provider request locally. Never send a real enquiry.
+   let posts=0;
+   const leads=()=>page.evaluate(()=>(window.dataLayer||[]).filter(e=>e[1]==='generate_lead').length);
+   await page.route('https://formsubmit.co/**',async route=>{
+    posts++;
+    if(posts===1)return route.fulfill({status:204});
+    return route.fulfill({contentType:'text/html',body:'<script>location.replace('+JSON.stringify(origin+new URL(next).pathname)+')</script>'});
+   });
+   const send=async()=>{
+    await page.fill('#cf-name','Internal test');
+    await page.fill('#cf-email','test@example.com');
+    await page.selectOption('#cf-service',{index:1});
+    await page.locator('button[type=submit]').click();
+   };
+   await page.goto(origin+'/contact/');
+   await page.clock.install();
+   await send();
+   await page.waitForFunction(()=>document.querySelector('button[type=submit]').disabled);
+   await page.clock.fastForward(21000);
+   assert.match(await page.innerText('#enquiry-status'),/couldn’t confirm/);
+   assert.equal(await leads(),0);
+   assert.equal(posts,1);
+   await send();
+   await page.waitForURL(origin+'/contact/thank-you/');
+   assert.equal(await leads(),0);
+   await page.evaluate(()=>localStorage.removeItem('chariot_consent'));
+   await page.goto(origin+'/contact/');
+   await page.locator('#accept-cookies').click();
+   await send();
+   await page.waitForURL(origin+'/contact/thank-you/');
+   assert.equal(await leads(),1);
+   await page.reload();
+   assert.equal(await leads(),0);
+   assert.equal(posts,3);
+   console.log(name+' simulated timeout, declined analytics, single lead and refresh passed');
    assert.deepEqual(errors,[]);
    await page.close();
   }
