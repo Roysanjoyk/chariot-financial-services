@@ -1,7 +1,7 @@
 /* Consent-gated interaction measurement. Never read form fields or link contact details. */
 (function () {
   "use strict";
-  const id = "G-6GVKWZF6YZ", key = "chariot_pending_enquiry";
+  const id = "G-6GVKWZF6YZ";
   function allowed() {
     try {
       const c = JSON.parse(localStorage.getItem("chariot_consent"));
@@ -26,19 +26,11 @@
   document.addEventListener("focusin", function(e) {
     if (!started && allowed() && e.target.closest?.("form.contact-form")) { started = true; send("enquiry_start"); }
   });
+  // scripts.js alone records generate_lead on a confirmed return.
   document.addEventListener("submit", function (e) {
-    if (!e.target.matches("form.contact-form") || !allowed()) return;
-    try { sessionStorage.setItem(key, String(Date.now())); } catch {}
-    send("enquiry_submit_attempt");
+    if (!e.target.matches("form.contact-form")) return;
+    queueMicrotask(() => {
+      if (!e.defaultPrevented) send("enquiry_submit_attempt");
+    });
   });
-  function complete() {
-    if (location.pathname.replace(/\/$/, "") !== "/contact/thank-you") return;
-    try {
-      const stamp = Number(sessionStorage.getItem(key));
-      sessionStorage.removeItem(key);
-      if (stamp > 0 && Date.now() - stamp >= 0 && Date.now() - stamp < 30 * 60000) send("generate_lead");
-    } catch {}
-  }
-  if (document.readyState === "complete") complete();
-  else window.addEventListener("load", complete, {once: true});
 })();
