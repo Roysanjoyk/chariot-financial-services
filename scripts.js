@@ -405,9 +405,14 @@
 
   // Only attribute a return from a recent, consented form submission.
   const leadKey = "cf.enquiry.sent";
-  document.querySelector("form.contact-form")?.addEventListener("submit", () => {
+  document.querySelector("form.contact-form")?.addEventListener("submit", (event) => {
+    try { sessionStorage.removeItem(leadKey); } catch {}
     if (!readConsent()?.analytics) return;
-    try { sessionStorage.setItem(leadKey, String(Date.now())); } catch {}
+    // Let all synchronous submit handlers finish before marking a pending return.
+    queueMicrotask(() => {
+      if (event.defaultPrevented || !readConsent()?.analytics) return;
+      try { sessionStorage.setItem(leadKey, String(Date.now())); } catch {}
+    });
   });
 
   function enableAnalytics() {
