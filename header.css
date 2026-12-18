@@ -148,6 +148,9 @@
 
   .cf-header .cf-nav__link,
   .cf-header .cf-sub-btn { width: auto; min-height: 2.75rem; padding: .5rem .65rem; font-size: .9375rem; }
+  .cf-header .cf-nav__list > li > .cf-nav__link,
+  .cf-header .cf-nav__list > li > .cf-sub-btn { padding-inline: .35rem; white-space: nowrap; }
+  .cf-header .cf-nav { gap: .6rem; }
   .cf-header .cf-nav__link:hover,
   .cf-header .cf-sub-btn:hover { color: var(--cf-gold-text); }
   .cf-chev { margin-left: .5rem; }
