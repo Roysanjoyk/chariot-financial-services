@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Contact | Chariot Financial Services</title>
+  <title>Contact a Peterborough Accountant | Chariot Financial Services</title>
   <meta name="description" content="Arrange a conversation with Chariot Financial Services. Send a request, call or email.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://chariotfinancialservices.com/contact/">
@@ -103,7 +103,7 @@
       <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><a href="/">Home</a></li><li aria-hidden="true">/</li><li aria-current="page">Contact</li></ol></nav>
       <span class="page-eyebrow">Contact</span>
       <h1 class="page-title">Let&rsquo;s talk it through, <em>when it suits you.</em></h1>
-      <p class="page-intro">Tell us a little about your situation and when you are free, and we will come back to arrange a conversation.</p>
+      <p class="page-intro">Tell us what you need and when you’re free. Your first conversation is free, with no obligation to go ahead.</p>
     </div>
   </section>
 
@@ -114,10 +114,10 @@
           <div class="contact-detail"><h2>Telephone</h2><p><a href="tel:+447497528077">07497 528077</a></p></div>
           <div class="contact-detail"><h2>Email</h2><p><a href="mailto:info@chariotfinancialservices.com">info@chariotfinancialservices.com</a></p></div>
           <div class="contact-detail"><h2>Where we are</h2><p>Peterborough, UK. Supporting clients across the UK.</p></div>
-          <div class="contact-detail"><h2>What happens next</h2><p>We read your message and reply to arrange a time to talk. A first conversation is a chance to understand your situation and agree a sensible next step.</p></div>
+          <div class="contact-detail"><h2>What happens next</h2><p>We read your message and reply to arrange a time to talk. We’ll discuss what you need and explain the scope and fees before you decide. See <a href="/pricing/">our fees</a>.</p></div><div class="contact-detail"><h2>Who you’ll speak to</h2><p><a href="/about/">Sanjoy Kumar Roy</a>, Fellow of ACCA, leads Chariot. Read our <a href="/professional-standards/">professional standards</a> or <a href="https://www.google.com/maps?cid=5949492826237721754">reviews on Google</a>.</p></div>
         </div>
 
-        <div class="contact-form-panel">
+        <div class="contact-form-panel" id="enquiry" style="scroll-margin-top:7rem">
           <h2>Request a conversation</h2>
           <form class="contact-form" action="https://formsubmit.co/info@chariotfinancialservices.com" method="POST">
             <input type="hidden" name="_subject" value="New conversation request from the Chariot website">
@@ -147,7 +147,7 @@
                 <select id="cf-service" name="service" required>
                   <option value="">Choose one</option>
               <option value="Accounting &amp; bookkeeping">Accounting &amp; bookkeeping</option>
-              <option>Switching accountants</option><option>Limited company accounts</option><option value="Tax">Tax</option>
+              <option>Switching accountants</option><option>Limited company accounts</option><option>Self Assessment tax return</option><option value="Tax">Tax</option>
               <option value="VAT">VAT</option>
               <option value="Payroll">Payroll</option>
               <option value="Management accounts">Management accounts</option>
@@ -193,6 +193,14 @@
             <p class="form-note" style="grid-column:1/-1">If the thank-you page doesn’t appear, please <a href="mailto:info@chariotfinancialservices.com">email info@chariotfinancialservices.com</a> or call <a href="tel:+447497528077">07497 528077</a> to check your request.</p>
             <p class="form-note">We use the details you give to reply to you. Your message is delivered to us by a form service, FormSubmit. See our <a href="/privacy-policy/">Privacy Policy</a> for details.</p>
           </form>
+<script>
+(function(){
+  const topic = new URLSearchParams(location.search).get('service');
+  const choices = new Map([['tax','Self Assessment tax return'],['business','Management accounts'],['tax-review','Tax'],['switch','Switching accountants'],['gp','GP locum accountancy']]);
+  const field = document.getElementById('cf-service');
+  if (choices.has(topic) && !field.value) field.value = choices.get(topic);
+})();
+</script>
         </div>
       </div>
     </div>
