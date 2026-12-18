@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Accounting &amp; Tax Fees | Chariot Financial Services</title>
-  <meta name="description" content="Transparent starting fees for Self Assessment, Making Tax Digital and limited company accounts. Fixed scope and written quotations before work begins.">
+  <title>Pricing &amp; Fee Finder | Chariot Financial Services</title>
+  <meta name="description" content="Compare Chariot’s accounting and tax fees, build an instant estimate including VAT, or request a written quote for your business.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://chariotfinancialservices.com/pricing/">
   <meta name="theme-color" content="#10243A">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
   <meta property="og:site_name" content="Chariot Financial Services">
-  <meta property="og:title" content="Accounting &amp; Tax Fees | Chariot Financial Services">
-  <meta property="og:description" content="Transparent starting fees for Self Assessment, Making Tax Digital and limited company accounts. Fixed scope and written quotations before work begins.">
+  <meta property="og:title" content="Pricing &amp; Fee Finder | Chariot Financial Services">
+  <meta property="og:description" content="Compare Chariot’s accounting and tax fees, build an instant estimate including VAT, or request a written quote for your business.">
   <meta property="og:url" content="https://chariotfinancialservices.com/pricing/">
   <meta property="og:image" content="https://chariotfinancialservices.com/chariot-social-card.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="Chariot Financial Services. Accounting with clarity. Finance with perspective.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Accounting &amp; Tax Fees | Chariot Financial Services">
-  <meta name="twitter:description" content="Transparent starting fees for Self Assessment, Making Tax Digital and limited company accounts. Fixed scope and written quotations before work begins.">
+  <meta name="twitter:title" content="Pricing &amp; Fee Finder | Chariot Financial Services">
+  <meta name="twitter:description" content="Compare Chariot’s accounting and tax fees, build an instant estimate including VAT, or request a written quote for your business.">
   <meta name="twitter:image" content="https://chariotfinancialservices.com/chariot-social-card.png">
   <link rel="icon" href="/CFSL_Logo.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/SourceSans3-Upright.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,7 +30,90 @@
   <link rel="stylesheet" href="/pages.css">
   <link rel="stylesheet" href="/header.css">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://chariotfinancialservices.com/"}, {"@type": "ListItem", "position": 2, "name": "Pricing"}]}</script>
-<style>.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1.25rem;margin:1.5rem 0 2.5rem}.pricing-card{border:1px solid var(--line);background:var(--white);padding:1.5rem;display:flex;flex-direction:column;align-items:flex-start}.pricing-card .button{margin-top:auto}.pricing-amount{font-size:1.6rem;font-weight:600;color:var(--navy);margin-bottom:.25rem}</style></head>
+<style>
+/* Scoped to Pricing so the shared navigation and consent controls keep their styles. */
+.fees [hidden]{display:none!important}
+.fees .page-intro{max-width:49rem}
+.fees .page-title em{color:#80622f}
+.fees .page-intro-section{padding-bottom:24px}
+.fees .fee-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px;scroll-margin-top:12px}
+.fee-switch a{display:flex;gap:14px;align-items:center;padding:17px 18px;border:1px solid var(--line);background:white;text-decoration:none;line-height:1.35;border-radius:5px}
+.fee-switch svg{width:26px;height:26px;flex-shrink:0;color:#826126;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.fee-switch strong{display:block;font-size:1.15rem;font-weight:650}
+.fee-switch small{display:block;color:#4d5b69;font-size:.93rem;margin-top:2px}
+.fee-switch a:hover{border-color:#937237;color:var(--navy)}
+.fee-switch a[aria-current]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:inset 0 -3px #cca458}
+.fee-switch a[aria-current] svg{color:#f1d497}
+.fee-switch a[aria-current] small{color:#e1e7ed}
+.fees h2{font-size:clamp(1.6rem,2.6vw,2.02rem);margin:0 0 7px}
+.fees .fee-lead{color:#43576a;margin-bottom:18px}
+.fee-catalogue{border-top:1px solid #ccc8bd}
+.fee-catalogue details{border-bottom:1px solid #ccc8bd}
+.fee-catalogue summary{cursor:pointer;display:grid;grid-template-columns:1fr auto 22px;align-items:center;gap:18px;padding:17px 8px;line-height:1.35;list-style:none;color:var(--navy)}
+.fee-catalogue summary::-webkit-details-marker{display:none}
+.fee-catalogue summary:after{content:"+";text-align:center;font-size:1.6rem;line-height:1;color:#795a25}
+.fee-catalogue details[open] summary:after{content:"−"}
+.fee-catalogue summary:hover,.fee-catalogue details[open] summary{background:#f0ede5}
+.fee-catalogue strong{font-size:1.15rem;font-weight:600}
+.fee-catalogue summary b{font-weight:600;color:#735523;font-size:1.08rem}
+.fee-catalogue dl{margin:0;background:white;padding:4px 18px}
+.fee-catalogue dl>div{padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px}
+.fee-catalogue dl>div+div{border-top:1px solid var(--line)}
+.fee-catalogue dt{font-weight:650}
+.fee-catalogue dd{margin:0;color:#445568;line-height:1.45}
+.fee-catalogue dd:first-of-type{text-align:right;grid-column:2;grid-row:1/3;color:var(--navy);font-weight:650}
+.fee-catalogue dd small{font-size:.92rem;display:block;color:#445568;font-weight:400}
+.fee-catalogue .fee-links{padding:10px 18px 16px;background:white;display:flex;gap:10px 24px;flex-wrap:wrap;font-weight:600}
+.fees a:not(.button):not(.fee-option):hover{color:#765722}
+.fee-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.97fr);align-items:start;gap:clamp(20px,4vw,52px)}
+.fee-controls label,.fee-controls legend{display:block;line-height:1.35;font-size:1.06rem;font-weight:650;color:var(--navy)}
+.fee-controls select{background:white;border:1px solid #82909d;border-radius:4px;padding:11px 8px;color:var(--navy);width:100%;min-height:48px;margin:6px 0 17px;font-size:1rem}
+.fee-controls fieldset{min-width:0;border:0;margin:0;padding:0}
+.fee-controls legend{padding:0 0 6px}
+.fee-controls label.tick{display:flex;align-items:center;gap:12px;padding:10px 0;min-height:45px;font-weight:400;border-bottom:1px solid var(--line);cursor:pointer}
+.fee-controls input[type=checkbox]{accent-color:var(--navy);width:20px;height:20px;margin:0;flex:none}
+.fee-controls small{display:block;line-height:1.48;color:#45566b;font-size:.96rem}
+.fee-controls fieldset+small{margin-top:12px}
+.fee-result{background:var(--navy);color:white;border-top:4px solid #c69a53;border-radius:4px;padding:clamp(19px,3vw,30px);line-height:1.48}
+.fee-result .page-eyebrow,.fee-result #amount{color:#f1d497}
+.fee-result h3{font:500 1.45rem/1.2 var(--font-heading);color:#fff;margin-bottom:.6rem}
+.fee-result #amount{font:600 clamp(1.85rem,3vw,2.42rem)/1.24 var(--font-heading)}
+.fee-result #sub{font-size:.98rem;color:#e1eaf1;border-bottom:1px solid #596b7b;padding:6px 0 14px}
+.fee-result #extra{color:#e1eaf1;font-size:.96rem}
+.fee-result #extra:empty{display:none}
+.fee-result .button{margin-top:6px}
+.fee-result .fee-copy{background:transparent;color:#fff;border:0;min-height:44px;text-decoration:underline;text-underline-offset:4px;padding:5px 10px}
+.fee-result .fee-copy:hover{color:#f1d497}
+.fee-result #copied:not(:empty){display:block;margin-top:8px;color:#f1d497}
+.fee-notes{border-top:1px solid var(--line);background:white}
+.fee-notes p{color:#45566b;max-width:58rem}
+.fee-notes h2{font-size:1.42rem}
+.fee-notes h2:not(:first-child){margin-top:24px}
+@media(max-width:850px){
+ .fees .fee-switch{gap:7px}
+ .fee-switch a{padding:14px 10px;gap:8px}
+ .fee-switch svg{width:21px;height:21px}
+ .fee-switch small{display:none}
+ .fee-switch strong{font-size:1rem}
+}
+@media(max-width:710px){
+ .fee-layout{grid-template-columns:minmax(0,1fr)}
+ .fees .fee-switch{grid-template-columns:1fr;margin-top:15px}
+ .fee-switch a{padding:11px 14px;min-height:46px;gap:12px}
+ .fee-switch a:after{content:"→";margin-left:auto}
+ .fee-switch a[aria-current]:after{content:"↓"}
+ .fee-catalogue summary{grid-template-columns:1fr auto;gap:3px 10px;padding:13px 6px}
+ .fee-catalogue summary b{grid-column:1;font-size:1rem}
+ .fee-catalogue summary:after{grid-column:2;grid-row:1/3}
+ .fee-catalogue dl>div{display:block}
+ .fee-catalogue dd:first-of-type{text-align:left;margin:2px 0 6px}
+ .fee-catalogue dd small{display:inline;margin-left:6px}
+ .fee-catalogue dl,.fee-catalogue .fee-links{padding-inline:12px}
+ .fees .page-intro{font-size:1rem;line-height:1.42}
+ .fees .page-intro-section{padding-block:14px}
+}
+@media print{.fee-switch,.fee-result button,.fee-result a{display:none!important}.fee-result *{color:#10243a!important}}
+</style></head>
 <body>
 <script>document.documentElement.classList.add("cf-js");</script>
 <a class="cf-skip" href="#main">Skip to content</a>
@@ -97,7 +180,276 @@
   </div>
 </header>
 
-<main id="main" class="service-page"><section class="page-intro-section"><div class="page-intro-inner"><nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><a href="/">Home</a></li><li aria-current="page">Pricing</li></ol></nav><span class="page-eyebrow">Transparent fees</span><h1 class="page-title">Clear fees. <em>Professional support.</em></h1><p class="page-intro">Transparent starting fees for Self Assessment, Making Tax Digital and limited company accounts. Fixed scope and written quotations before work begins.</p><p><a class="button button-primary" href="/contact/">Request a fixed-fee quote</a></p></div></section><section class="page-section"><div class="page-container"><h2>Personal tax and ongoing business support</h2><div class="pricing-grid"><article class="pricing-card"><h3>Self Assessment</h3><p><a href="/self-assessment/">Tax return deadlines and FAQs</a></p><p class="pricing-amount">From £159</p><p>including VAT per tax year</p><p>Straightforward return from complete records; preparation, review and filing after approval.</p><a class="button button-primary" href="/contact/">Request a quote</a></article><article class="pricing-card"><h3>Self Assessment Plus</h3><p class="pricing-amount">From £239</p><p>including VAT per tax year</p><p>One straightforward self-employment or rental income source, with a review of relevant expenses and reliefs.</p><a class="button button-primary" href="/contact/">Request a quote</a></article><article class="pricing-card"><h3>Complex personal tax</h3><p class="pricing-amount">From £479</p><p>including VAT per tax year</p><p>Multiple or more complex income sources; scope agreed individually. Specialist planning and HMRC enquiries quoted separately.</p><a class="button button-primary" href="/contact/">Request a quote</a></article><article class="pricing-card"><h3>MTD quarterly filing</h3><p class="pricing-amount">From £29/month</p><p>including VAT</p><p>One income source, client-maintained digital records, quarterly submissions. Annual return, software and bookkeeping separately quoted.</p><a class="button button-primary" href="/contact/">Request a quote</a></article><article class="pricing-card"><h3>MTD managed support</h3><p class="pricing-amount">From £49/month</p><p>including VAT</p><p>Quarterly submissions and limited record review for one income source; annual return, software and bookkeeping separately quoted.</p><a class="button button-primary" href="/contact/">Request a quote</a></article><article class="pricing-card"><h3><a href="/limited-company-accountants/">Limited company core</a></h3><p class="pricing-amount">From £49/month + VAT</p><p>£58.80 including VAT; £588 + VAT per year</p><p>Micro-company with complete reconciled records; annual accounts and CT600. Annual scope billed monthly; bookkeeping, VAT, payroll and director returns separate.</p><a class="button button-primary" href="/contact/">Request a quote</a></article><article class="pricing-card"><h3>Managed accounting</h3><p class="pricing-amount">From £99/month + VAT</p><p>£118.80 including VAT</p><p>Core compliance plus agreed routine bookkeeping for a low-volume business. VAT and payroll priced by scope.</p><a class="button button-primary" href="/contact/">Request a quote</a></article><article class="pricing-card"><h3><a href="/management-accounts/">Finance insight</a></h3><p class="pricing-amount">From £199/month + VAT</p><p>£238.80 including VAT</p><p>Managed accounting plus agreed periodic management reporting and review. Fractional finance and CFO services quoted separately.</p><a class="button button-primary" href="/contact/">Request a quote</a></article></div><h2>One-off company accounts</h2><p>Dormant company accounts from £89 + VAT (£106.80 including VAT); straightforward non-VAT-registered company accounts and CT600 from £349 + VAT (£418.80 including VAT); straightforward VAT-registered company accounts and CT600 from £449 + VAT (£538.80 including VAT). VAT returns are not included.</p><h2>Specialist and advisory services</h2><p><a href="/gp-locum-accountants/">GP locums</a>, <a href="/dentist-accountants/">dentists</a>, <a href="/solicitor-accountants/">legal professionals</a>, <a href="/fractional-finance-manager/">fractional finance</a> and <a href="/virtual-cfo/">Virtual CFO</a> engagements are quoted according to complexity and deliverables.</p><h2>How fees are agreed</h2><p>Starting prices apply to eligible straightforward engagements with complete records and sufficient time before deadlines. Additional income sources, historic corrections, software, urgent work and specialist advice may cost extra. We agree the scope, total fee, payment terms and any additional work in writing before starting. All engagements are subject to acceptance and required checks.</p><p><a class="button button-primary" href="/contact/">Discuss your requirements</a></p></div></section><section class="page-section"><div class="page-container"><h2>Making Tax Digital support</h2><p><a href="/making-tax-digital/">Explore Making Tax Digital for Income Tax services, eligibility and quarterly filing fees.</a></p></div></section></main>
+<main id="main" class="service-page fees">
+  <section class="page-intro-section">
+    <div class="page-intro-inner">
+      <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><a href="/">Home</a></li><li aria-hidden="true">/</li><li aria-current="page">Pricing</li></ol></nav>
+      <h1 class="page-title">Find your <em>starting fee</em></h1>
+      <p class="page-intro">Browse prices, build an instant estimate or ask us for a personal quote. We confirm your fee in writing before work begins.</p>
+      <nav class="fee-switch" aria-label="Pricing options">
+        <a class="fee-option" id="simple-link" href="#simple-pricing" aria-current="location">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>
+          <span><strong>Simple pricing</strong><small>See fees by service</small></span>
+        </a>
+        <a class="fee-option" id="finder-link" href="#fee-finder" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h6m4 0h8"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>
+          <span><strong>Advanced fee finder</strong><small>Choose what you need</small></span>
+        </a>
+        <a class="fee-option" href="/contact/#enquiry">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2ZM7 9h10M7 13h6"/></svg>
+          <span><strong>Personal quote</strong><small>Tell us about your situation</small></span>
+        </a>
+      </nav>
+    </div>
+  </section>
+  <div class="page-container">
+    <section class="page-section" id="simple-pricing" aria-labelledby="prices-title">
+      <h2 id="prices-title">Starting fees</h2>
+      <p class="fee-lead">Prices include VAT. Open a service to see what’s included and what costs extra.</p>
+      <div class="fee-catalogue">
+<details>
+  <summary><strong>Self Assessment</strong><b>From £159 / tax year</b></summary>
+  <dl>
+    <div><dt>Simple return</dt><dd>From £159</dd><dd>Employment or pension income with straightforward records. We prepare, review and file after your approval.</dd></div>
+    <div><dt>Self Assessment Plus</dt><dd>From £239</dd><dd>One straightforward business or UK rental income source, including a review of expenses and reliefs.</dd></div>
+    <div><dt>Complex personal tax</dt><dd>From £479</dd><dd>Several or more complex sources of income. We quote separately for specialist planning or HMRC enquiries.</dd></div>
+  </dl>
+  <div class="fee-links"><a href="#fee-finder" data-estimate="tax" hidden>Find my starting fee →</a><a href="/self-assessment/">Tax return deadlines and FAQs</a><a href="/contact/#enquiry">Request a quote</a></div>
+</details>
+<details>
+  <summary><strong>Making Tax Digital for Income Tax</strong><b>From £29 / month</b></summary>
+  <dl>
+    <div><dt>Quarterly filing only</dt><dd>From £29 / month</dd><dd>You keep digital records for one business or rental income source. We submit four updates. The annual return is separate.</dd></div>
+    <div><dt>Quarterly filing and record checks</dt><dd>From £49 / month</dd><dd>We also check up to 50 transactions a month for missing entries and unusual categories. The annual return is separate.</dd></div>
+    <div><dt>Filing with annual return</dt><dd>From £45 / month</dd><dd>Four quarterly updates and one straightforward Self Assessment return for the same income source. £540 over 12 months.</dd></div>
+    <div><dt>Filing, checks and annual return</dt><dd>From £65 / month</dd><dd>Includes quarterly updates, the record checks above and the annual return. £780 over 12 months. Software and bookkeeping are separate for all four options.</dd></div>
+  </dl>
+  <div class="fee-links"><a href="#fee-finder" data-estimate="mtd" hidden>Find my starting fee →</a><a href="/making-tax-digital/">Check Making Tax Digital eligibility</a><a href="/contact/#enquiry">Request a quote</a></div>
+</details>
+<details>
+  <summary><strong>Monthly limited company support</strong><b>From £58.80 / month</b></summary>
+  <dl>
+    <div><dt>Core</dt><dd>From £58.80 / month<small>£49 + VAT</small></dd><dd>You keep your records up to date and reconciled. We prepare annual accounts and your Company Tax Return (CT600), check in by email each quarter and hold an annual review. £705.60 over 12 months.</dd></div>
+    <div><dt>Managed</dt><dd>From £118.80 / month<small>£99 + VAT</small></dd><dd>Core plus monthly payroll for up to two people and two reviews a year. Choose bookkeeping for up to 35 bank or card transactions a month, or quarterly VAT returns from your records (up to 100 transactions a month). £1,425.60 over 12 months.</dd></div>
+    <div><dt>Insight</dt><dd>From £238.80 / month<small>£199 + VAT</small></dd><dd>Bookkeeping for up to 75 transactions a month, quarterly VAT returns if needed, payroll for two, annual accounts and CT600, monthly profit and cash summaries and quarterly reviews. £2,865.60 over 12 months.</dd></div>
+  </dl>
+  <div class="fee-links"><a href="#fee-finder" data-estimate="company" hidden>Find my starting fee →</a><a href="/limited-company-accountants/">Limited company accounts</a><a href="/management-accounts/">Management accounts</a><a href="/contact/#enquiry">Request a quote</a></div>
+</details>
+<details>
+  <summary><strong>Year-end company accounts only</strong><b>From £106.80 / year</b></summary>
+  <dl>
+    <div><dt>Dormant company</dt><dd>From £106.80 / year<small>£89 + VAT</small></dd><dd>Dormant company accounts only. Confirmation statements are separate.</dd></div>
+    <div><dt>Trading company without VAT registration</dt><dd>From £418.80 / year<small>£349 + VAT</small></dd><dd>Annual accounts and CT600 from complete, reconciled records. No ongoing support.</dd></div>
+    <div><dt>VAT-registered trading company</dt><dd>From £538.80 / year<small>£449 + VAT</small></dd><dd>Annual accounts and CT600 from complete, reconciled records. VAT returns, payroll and bookkeeping are separate.</dd></div>
+  </dl>
+  <div class="fee-links"><a href="#fee-finder" data-estimate="once" hidden>Find my starting fee →</a><a href="/contact/#enquiry">Request a quote</a></div>
+</details>
+<details>
+  <summary><strong>Business plans and forecasts</strong><b>From £298.80 / project</b></summary>
+  <dl>
+    <div><dt>Cash flow forecast</dt><dd>From £298.80<small>£249 + VAT</small></dd><dd>A 12-month forecast based on your figures, highlighting potential cash shortages.</dd></div>
+    <div><dt>Start-up business plan</dt><dd>From £594<small>£495 + VAT</small></dd><dd>A written plan using your research, start-up costs, break-even analysis and 12 months of profit and cash flow forecasts.</dd></div>
+    <div><dt>Funding business plan</dt><dd>From £954<small>£795 + VAT</small></dd><dd>A plan for a lender or investor with competitor research, funding needs, three-year projections and a slower sales scenario. Each project includes one round of revisions.</dd></div>
+  </dl>
+  <div class="fee-links"><a href="#fee-finder" data-estimate="project" hidden>Find my starting fee →</a><a href="/business-plans/">Explore business planning</a><a href="/contact/#enquiry">Request a quote</a></div>
+</details>
+<details>
+  <summary><strong>Bookkeeping, payroll and other services</strong><b>Payroll from £30 / month</b></summary>
+  <dl>
+    <div><dt>Monthly payroll</dt><dd>From £30 / month<small>£25 + VAT</small></dd><dd>Up to two people. Each extra person starts at £7.20 a month including VAT.</dd></div>
+    <div><dt>Bookkeeping</dt><dd>From £42 / hour<small>£35 + VAT</small></dd><dd>We agree the work and estimated time before starting.</dd></div>
+    <div><dt>Quarterly VAT return</dt><dd>From £114 / return<small>£95 + VAT</small></dd><dd>One VAT return from reconciled records.</dd></div>
+    <div><dt>Construction Industry Scheme (CIS)</dt><dd>From £54 / month<small>£45 + VAT</small></dd><dd>One monthly return for up to five subcontractors.</dd></div>
+    <div><dt>Confirmation statement</dt><dd>From £60 / filing<small>£50 + VAT</small></dd><dd>Preparation and submission. The Companies House fee is payable separately.</dd></div>
+  </dl>
+  <div class="fee-links"><a href="#fee-finder" data-estimate="other" hidden>Find my starting fee →</a><a href="/contact/#enquiry">Request a quote</a></div>
+</details>
+      </div>
+      <noscript><p>For an interactive estimate, enable JavaScript or <a href="/contact/#enquiry">request a personal quote</a>.</p></noscript>
+    </section>
+    <section class="page-section" id="fee-finder" aria-labelledby="finder-title" hidden>
+      <h2 id="finder-title">Build your estimate</h2>
+      <p class="fee-lead">Choose a service and adjust the options. Your starting fee updates instantly. No contact details needed.</p>
+      <div class="fee-layout">
+        <div class="fee-controls">
+<label for="group">What do you need help with?</label>
+<select id="group">
+<option value="tax">Self Assessment tax return</option>
+<option value="mtd">Making Tax Digital (quarterly updates)</option>
+<option value="company">Monthly limited company support</option>
+<option value="once">Year-end company accounts only</option>
+<option value="project">Business plan or forecast</option>
+<option value="other">Bookkeeping, payroll or other service</option>
+</select>
+<div id="tax">
+<label for="returnType">Which best describes your income?</label>
+<select id="returnType"><option value="simple">Employment or pension income</option><option value="plus">One business or UK rental income</option><option value="complex">Several or more complex sources</option></select>
+<small>We assume your records are complete. For quarterly updates, choose Making Tax Digital above.</small>
+</div>
+<div id="mtd" hidden>
+<fieldset><legend>For one business or UK rental income source</legend>
+<label class="tick"><input type="checkbox" id="annual" checked>Include my annual Self Assessment return</label>
+<label class="tick"><input type="checkbox" id="review">Check my records before each update</label>
+</fieldset><small>You maintain your own digital records. Record checks cover up to 50 transactions a month.</small>
+</div>
+<div id="company" hidden>
+<label for="volume">Monthly bank and card transactions</label>
+<select id="volume"><option value="35">Up to 35</option><option value="75">36 to 75</option><option value="100">76 to 100</option><option value="101">More than 100</option></select>
+<fieldset><legend>What should we handle?</legend>
+<label class="tick"><input type="checkbox" id="books">Monthly bookkeeping</label>
+<label class="tick"><input type="checkbox" id="vat">Quarterly VAT returns</label>
+<label class="tick"><input type="checkbox" id="pay">Monthly payroll for one or two people</label>
+<label class="tick"><input type="checkbox" id="reports">Monthly profit and cash summary</label></fieldset>
+<small>Every monthly plan covers annual accounts, the Company Tax Return, quarterly email check-ins and a review call. We compare plans and standard add-ons for one company.</small>
+</div>
+<div id="once" hidden>
+<label for="status">What is the company’s status?</label>
+<select id="status"><option value="nonvat">Trading, not VAT registered</option><option value="vatco">Trading, VAT registered</option><option value="dormant">Dormant</option></select>
+<small>For one financial year. You provide complete records that agree with your bank statements.</small>
+</div>
+<div id="project" hidden>
+<label for="type">What are you planning?</label>
+<select id="type"><option value="cash">Cash needs over the next 12 months</option><option value="start">A new business</option><option value="fund">A loan or investment application</option></select>
+<small>Each project includes one round of revisions. We agree the format with you in advance.</small>
+</div>
+<div id="other" hidden>
+<label for="one">Choose one service</label>
+<select id="one"><option value="book">Bookkeeping</option><option value="vret">One VAT return</option><option value="pr">Monthly payroll</option><option value="cis">CIS subcontractor return</option><option value="cs">Confirmation statement</option><option value="advice">Specialist finance support</option></select>
+<small>Already have a package? We check what it covers before quoting for extras.</small>
+</div>
+</div>
+        <aside class="fee-result" aria-label="Your estimate">
+          <div id="answer" aria-live="polite" aria-atomic="true">
+            <p class="page-eyebrow" id="tag"></p>
+            <h3 id="pack"></h3>
+            <div><span id="amount"></span> <span id="unit"></span></div>
+            <p id="sub"></p><p id="scope"></p><p id="extra"></p>
+          </div>
+          <a class="button button-light" href="/contact/#enquiry">Request a written quote</a>
+          <button class="fee-copy" id="copy-fee" type="button" hidden>Copy estimate</button>
+          <span id="copied" role="status"></span>
+        </aside>
+      </div>
+    </section>
+  </div>
+  <section class="fee-notes page-section">
+    <div class="page-container">
+      <h2>How we agree your fee</h2>
+      <p>Starting fees assume complete, up-to-date records and enough time before your deadline. We confirm what’s included and agree any extra work with you first. Software, official fees, historic corrections and urgent work can cost extra. We carry out our acceptance checks before taking on work.</p>
+      <h2>Need a tailored quote?</h2>
+      <p>We agree fees individually for <a href="/gp-locum-accountants/">GP locums</a>, <a href="/dentist-accountants/">dentists</a>, <a href="/solicitor-accountants/">legal professionals</a>, <a href="/fractional-finance-manager/">fractional finance</a> and <a href="/virtual-cfo/">Virtual CFO</a> work.</p>
+      <p><a class="button button-primary" href="/contact/#enquiry">Request a personal quote</a> &nbsp; <a href="tel:+447497528077">Call 07497 528077</a></p>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+"use strict";
+
+const element = id => document.getElementById(id);
+const pound = v => new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2}).format(v);
+const output=(id,text)=>element(id).textContent=text;
+const groups=['tax','mtd','company','once','project','other'];
+const standard = {
+simple:['Simple return',159,'per tax year','We prepare, review and file your straightforward return after your approval.'],
+plus:['Sole trader or landlord',239,'per tax year','We review relevant expenses and reliefs, prepare your return and file it after your approval.'],
+complex:['Complex return',479,'per tax year','We check the income sources and agree the scope before preparing and filing your return.','Specialist tax planning and HMRC enquiries are separate.'],
+nonvat:['Annual company filing',418.80,'per year','Annual accounts and the Company Tax Return.','Bookkeeping, payroll, VAT returns and ongoing support are separate.'],
+vatco:['Annual company filing',538.80,'per year','Annual accounts and the Company Tax Return.','Bookkeeping, payroll, VAT returns and ongoing support are separate.'],
+dormant:['Dormant accounts',106.80,'per year','Dormant company accounts only. The confirmation statement and any official fees are separate.'],
+cash:['Cash flow forecast',298.80,'per project','A 12-month forecast using your figures. We highlight when cash may be tight.'],
+start:['Start-up business plan',594,'per project','A plan using your research, with start-up costs, a break-even estimate and 12 months of profit and cash flow forecasts.'],
+fund:['Funding business plan',954,'per project','A written plan with competitor research, funding needs, three-year projections and a scenario for slower sales.','The lender or investor decides whether to provide funding.'],
+book:['Bookkeeping',42,'per hour','We agree the work and estimated hours before starting.'],
+vret:['VAT return',114,'per return','One quarterly return from reconciled records. Bookkeeping is separate.'],
+pr:['Payroll',30,'per month','One monthly payroll for up to two people. Each additional person starts at £7.20 per month.'],
+cis:['CIS return',54,'per month','One monthly Construction Industry Scheme return for up to five subcontractors.'],
+cs:['Confirmation statement',60,'per filing','Preparation and submission. The Companies House fee is payable separately.'],
+advice:['Tailored advice',null,'','Tell us what decisions you need help with and how often you need support.']
+};
+function company(volume,books,vat,payroll,reports) {
+ if(volume>100||((books||reports)&&volume>75))return ['Tailored company support',null,'','We’ll quote for your transaction volume. Tell us who keeps the records and whether you need monthly reports.'];
+ const extra='Directors’ tax returns, confirmation statements and software are separate.';
+ if(reports||(books&&volume>35))return ['Insight',238.8,'per month','We keep the books for up to 75 transactions a month, file quarterly VAT returns if needed and run payroll for up to two people. Includes a monthly profit and cash summary and quarterly review calls.',extra];
+ if(books||(vat&&payroll))return ['Managed'+(books&&vat?' + VAT filing':''),118.8+(books&&vat?38:0),books&&vat?'monthly average':'per month',
+ 'Payroll for up to two people and two review calls a year. '+(books?'We also keep the books for up to 35 transactions a month.':'You keep the books. We file quarterly VAT returns.')+(books&&vat?' The total includes £118.80 per month plus £114 per quarter for VAT filing.':''),extra];
+ return ['Core'+(vat?' + VAT filing':payroll?' + payroll':''),58.8+(payroll?30:0)+(vat?38:0),vat?'monthly average':'per month','You keep the books. We handle annual filing and a yearly review call.'+(vat?' Includes £58.80 a month plus £114 a quarter for VAT filing.':payroll?' Includes £58.80 a month plus £30 a month for payroll.':''),extra];
+}
+function update(){
+ output('copied','');
+ const val=id=>element(id).value, checked=id=>element(id).checked;
+ let g=val('group'),info;
+ for(const id of groups)element(id).hidden=id!==g;
+ if(g==='company') info=company(+val('volume'),checked('books'),checked('vat'),checked('pay'),checked('reports'));
+ else if(g==='mtd'){
+ let a=checked('annual'),r=checked('review');
+ info=[(r?'MTD Review':'MTD Filing')+(a?'':' · updates only'),29+(a?16:0)+(r?20:0),'per month','Four quarterly updates'+(a?' and your annual Self Assessment return.':'. Your annual return is separate.')+(r?' We check for missing entries and unusual categories.':''),'Bookkeeping and software are separate.'];
+ }else info=standard[val(({tax:'returnType',once:'status',project:'type',other:'one'})[g])];
+ let [title,value,unit,scope,extra]=info;
+ output('tag',value===null?'By consultation':'Starting fee including VAT');
+ output('pack',title);output('amount',value===null?'By quotation':pound(value));output('unit',unit);
+ const annual=unit==='per month'||unit==='monthly average';
+ let parts=[];
+ if(annual)parts.push(pound(Math.round(value*1200)/100)+' over 12 months incl. VAT');
+ if(value!==null&&g!=='tax'&&g!=='mtd')parts.push(pound(Math.round(value*100/1.2)/100)+' '+unit+' excl. VAT');
+ output('sub',parts.join(' · '));output('scope',scope);output('extra',extra||'');
+}
+
+// The URL only identifies the view. Client choices stay in this page.
+const panel = element('fee-finder');
+const simple = element('simple-pricing');
+const finderLink = element('finder-link');
+const simpleLink = element('simple-link');
+const switcher = finderLink.closest('nav');
+function selectView(reveal) {
+  const advanced = location.hash === '#fee-finder';
+  simple.hidden = advanced;
+  panel.hidden = !advanced;
+  (advanced ? simpleLink : finderLink).removeAttribute('aria-current');
+  (advanced ? finderLink : simpleLink).setAttribute('aria-current','location');
+  if (reveal) {
+    (advanced ? finderLink : simpleLink).focus({preventScroll:true});
+    switcher.scrollIntoView({block:'start', behavior:'instant'});
+  }
+}
+function openView(event) {
+  if(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  const link = event.currentTarget;
+  if(link.dataset.estimate) {
+    element('group').value = link.dataset.estimate;
+    update();
+  }
+  if(location.hash !== link.hash) history.pushState(null,'',link.hash);
+  selectView(true);
+}
+panel.addEventListener('change',update);
+window.addEventListener('hashchange',()=>selectView(['#simple-pricing','#fee-finder'].includes(location.hash)));
+window.addEventListener('pageshow',()=>{update();selectView(false);});
+update();
+document.querySelectorAll('.fees a[href="#fee-finder"],.fees a[href="#simple-pricing"]').forEach(link=>{
+  link.addEventListener('click',openView);
+  link.hidden=false;
+});
+selectView(false);
+const copy=element('copy-fee');
+if(navigator.clipboard && navigator.clipboard.writeText){
+  copy.hidden=false;
+  copy.addEventListener('click',async()=>{
+    const selections = Array.from(panel.querySelectorAll('select')).filter(el=>!el.closest('[hidden]')).map(el=>el.selectedOptions[0].textContent);
+    const options = Array.from(panel.querySelectorAll('input:checked')).filter(el=>!el.closest('[hidden]')).map(el=>el.closest('label').textContent.trim());
+    const summary = ['Chariot Financial Services | Indicative estimate', ...selections,...options,element('answer').innerText,'Please confirm the scope and fee in writing.'].join('\n');
+    try {
+      await navigator.clipboard.writeText(summary);
+      output('copied','Copied. Paste your estimate into the enquiry form.');
+    } catch {
+      output('copied','Select and copy the estimate above to include it in your enquiry.');
+    }
+  });
+}
+})();
+</script>
+
 
 <footer class="site-footer">
   <div class="footer-inner">
