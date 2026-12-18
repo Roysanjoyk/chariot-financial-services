@@ -129,7 +129,7 @@ function render(){
  stage.querySelector('form').onsubmit=e=>{e.preventDefault();answers[step-1]=e.target.elements.answer.value;step++;render()};
  }else{
  const r=result(answers);
- stage.innerHTML='<h3>'+r.score+'</h3>'+(r.items.length?'<p>For each “No” or “Not sure”, here is one step to take.</p><ul>'+r.items.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>No follow-up items arose from your answers. Revisit this check when your circumstances change.</p>')+'<p><button id="back">Back</button><button id="printList">Print or save PDF</button><button id="resetCheck">Restart</button></p><a class="review" href="/contact/?service='+tool[0][0]+'#enquiry">Request a free conversation →</a><p>Only the service is preselected. You can change it. Your answers stay here.</p><a href="'+tool[0][3]+'">View relevant support</a>';
+ stage.innerHTML='<h3>'+r.score+'</h3>'+(r.items.length?'<p>For each “No” or “Not sure”, here is one step to take.</p><ul>'+r.items.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>No follow-up items arose from your answers. Revisit this check when your circumstances change.</p>')+'<p><button id="back">Back</button><button id="printList">Print or save PDF</button><button id="resetCheck">Restart</button></p><a class="review" href="/contact/?service='+tool[0][0]+'#enquiry">Request a free introductory consultation →</a><p>Only the service is preselected. You can change it. Your answers stay here.</p><a href="'+tool[0][3]+'">View relevant support</a>';
  el('printList').onclick=()=>window.print();el('resetCheck').onclick=route;
  }
  if(el('back')) el('back').onclick=()=>{step--;render()};
