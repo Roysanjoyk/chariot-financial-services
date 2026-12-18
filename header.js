@@ -15,20 +15,23 @@
   var nav = header.querySelector("[data-cf-nav]");
   if (!toggle || !nav) return;
 
-  // Keep one top-level link on both desktop and mobile.
+  // Shared desktop and mobile links, in order after Pricing.
   var list = nav.querySelector(".cf-nav__list");
-  if (list && !list.querySelector('a[href="/calculators/"]')) {
+  function addMenuLink(path, title, previous) {
+    if (!list || list.querySelector('a[href="' + path + '"]')) return;
     var item = document.createElement("li");
     var link = document.createElement("a");
     link.className = "cf-nav__link";
-    link.href = "/calculators/";
-    link.textContent = "Calculators";
-    if (location.pathname === "/calculators/") link.setAttribute("aria-current", "page");
+    link.href = path;
+    link.textContent = title;
+    if (location.pathname === path) link.setAttribute("aria-current", "page");
     item.appendChild(link);
-    var pricing = list.querySelector('a[href="/pricing/"]');
-    if (pricing && pricing.parentElement.parentElement === list) pricing.parentElement.after(item);
+    var anchor = list.querySelector('a[href="' + previous + '"]');
+    if (anchor && anchor.parentElement.parentElement === list) anchor.parentElement.after(item);
     else list.appendChild(item);
   }
+  addMenuLink("/calculators/", "Calculators", "/pricing/");
+  addMenuLink("/free-tools/", "Free Tools", "/calculators/");
 
   // Also set inline in the header snippet so there is no flash before this file loads.
   document.documentElement.classList.add("cf-js");
