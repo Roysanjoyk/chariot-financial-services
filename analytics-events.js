@@ -1,6 +1,8 @@
 /* Consent-gated interaction measurement. Never read form fields or link contact details. */
 (function () {
   "use strict";
+  if (window.chariotInteractionTracking) return;
+  window.chariotInteractionTracking = true;
   const id = "G-6GVKWZF6YZ";
   function allowed() {
     try {
@@ -18,7 +20,11 @@
     const href = a.getAttribute("href");
     if (/^tel:/i.test(href)) send("click_to_call");
     else if (/^mailto:/i.test(href)) send("click_to_email");
-    else if (a.origin === location.origin && a.pathname === "/contact/" && location.pathname !== "/contact/") send("enquiry_click", {cta_position: a.closest("header") ? "header" : a.closest("footer") ? "footer" : a.closest(".hero") ? "hero" : "content", content_group: location.pathname.startsWith("/insights/") ? "insights" : "service_or_other"});
+    else if (a.origin === location.origin && a.pathname === "/contact/" && location.pathname !== "/contact/") send("enquiry_click", {
+      // Only send fixed categories, never the label or destination.
+      cta_type: /consultation|arrange a conversation/i.test(a.textContent) ? "consultation" :
+        /quote/i.test(a.textContent) ? "quote" : "contact",
+      cta_position: a.closest("header") ? "header" : a.closest("footer") ? "footer" : a.closest(".hero") ? "hero" : "content", content_group: location.pathname.startsWith("/insights/") ? "insights" : "service_or_other"});
     else if (a.origin === location.origin && a.pathname === "/pricing/") send("pricing_click");
     else if (a.origin === location.origin && /^\/insights\/[a-z0-9-]+\/$/.test(a.pathname)) send("article_click", {article_path: a.pathname});
   });
