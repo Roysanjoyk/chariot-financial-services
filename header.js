@@ -15,6 +15,18 @@
   var nav = header.querySelector("[data-cf-nav]");
   if (!toggle || !nav) return;
 
+  var startup = nav.querySelector('a[href="/startup-accounting/"]');
+  if (startup && !nav.querySelector('a[href="/business-plans/"]')) {
+    var advisory = document.createElement("li");
+    var planning = document.createElement("a");
+    planning.className = "cf-nav__link";
+    planning.href = "/business-plans/";
+    planning.textContent = "Business Plans & Financial Forecasting";
+    if (location.pathname === "/business-plans/") planning.setAttribute("aria-current", "page");
+    advisory.appendChild(planning);
+    startup.closest("li").after(advisory);
+  }
+
   // Shared desktop and mobile links, in order after Pricing.
   var list = nav.querySelector(".cf-nav__list");
   function addMenuLink(path, title, previous) {
