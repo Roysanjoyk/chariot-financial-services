@@ -161,7 +161,9 @@
     .hero-card { display: none; }
     @media (min-width: 60rem) {
       .hero-grid { grid-template-columns: 1.2fr .9fr; gap: 3.5rem; }
-      .hero-contact { display: none; }
+      .hero-contact { display:flex; }
+      .hero-contact a { min-height:48px; min-width:0; overflow-wrap:anywhere; }
+      .hero-actions .btn { width:100%; min-height:48px; }
       .hero-card { display: block; padding: 1.75rem; border: 1px solid var(--line-dark); border-top: 3px solid var(--gold); background: rgba(11, 24, 40, .45); }
       .hero-card h2 { font-size: 1.1rem; margin-bottom: 1rem; }
       .hero-card dl { display: grid; gap: 1rem; }
@@ -377,11 +379,11 @@
           <p class="lede">From bookkeeping and tax returns to management accounts and cash flow planning, Chariot Financial Services provides personal support led by a Fellow of ACCA.</p>
           <p class="hero-location">Serving individuals, sole traders and limited companies in Peterborough and across the UK</p>
           <div class="hero-actions">
-            <a class="btn btn-gold" href="/contact/">Book a free introductory consultation</a>
+            <a class="btn btn-gold" href="/contact/#enquiry">Request a free introductory consultation</a>
             <a class="btn btn-ghost" href="/pricing/">View our fees</a>
           </div>
           <div class="hero-contact">
-            <a href="tel:+447497528077">07497 528077</a>
+            <a href="tel:+447497528077">Call 07497 528077</a>
             <a href="mailto:info@chariotfinancialservices.com">info@chariotfinancialservices.com</a>
           </div>
         </div>
@@ -499,14 +501,14 @@
 
     <!-- ============================ 6. CONTACT ============================ -->
     <section class="section bg-paper"><div class="wrap"><h2>Find the right accounting support</h2><div class="local-links"><a href="/free-tools/">Free financial health checks</a><a href="/calculators/">Free UK tax calculators</a><a href="/salary-calculator/">UK salary calculator 2026/27</a><a href="/accountants-peterborough/">Accountants in Peterborough</a><a href="/switch-accountants/">Change your accountant</a><a href="/limited-company-accountants/">Limited company accountants</a><a href="/bookkeeping-peterborough/">Bookkeeping and VAT</a><a href="/financial-controller/">Outsourced financial controller</a><a href="/cis-accountants/">CIS accountants</a><a href="/taxi-driver-accountants/">Taxi driver accountants</a><a href="/ecommerce-accountants/">E-commerce accountants</a><a href="/healthcare-accountants/">Healthcare accountants</a><a href="/management-accounts/">Management accounts</a></div></div></section>
-<section class="section bg-paper"><div class="wrap"><h2>Transparent accounting fees</h2><p><a href="/self-assessment/">Self Assessment from £159 including VAT</a>. <a href="/limited-company-accountants/">Limited company core compliance from £49 + VAT per month</a> for complete, reconciled records. Scope and fees agreed before work begins.</p><a class="link-arrow" href="/pricing/">Explore pricing</a></div></section>
+<section class="section bg-paper"><div class="wrap"><h2>Transparent accounting fees</h2><p><a href="/self-assessment/">Self Assessment from £159 including VAT</a>. <a href="/limited-company-accountants/">Limited company core compliance from £49 + VAT per month</a> (£58.80 including VAT) for complete, reconciled records. Scope and fees agreed before work begins.</p><a class="link-arrow" href="/pricing/#fee-finder">Estimate your fees</a></div></section>
     <section class="section bg-navy on-dark" id="contact" aria-labelledby="final-title">
       <div class="wrap final">
         <div>
           <h2 id="final-title">Ready to talk?</h2>
           <p class="lede">Tell us what you need help with and we can discuss the appropriate next step.</p>
           <div class="final-actions">
-            <a class="btn btn-gold" href="/contact/">Request a conversation</a>
+            <a class="btn btn-gold" href="/contact/#enquiry">Request a conversation</a>
             <a class="btn btn-ghost" href="tel:+447497528077">Call 07497 528077</a>
             <a class="btn btn-ghost" href="mailto:info@chariotfinancialservices.com">Email us</a>
           </div>
