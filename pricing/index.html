@@ -113,7 +113,14 @@
  .fees .page-intro-section{padding-block:14px}
 }
 @media print{.fee-switch,.fee-result button,.fee-result a{display:none!important}.fee-result *{color:#10243a!important}}
-</style></head>
+</style><style>
+@media(max-width:710px){
+ .fee-lead a[href^="tel:"],.fee-result a.fee-copy,.fee-catalogue .fee-links a:not([hidden]){display:flex;align-items:center;min-height:46px}
+ .fee-catalogue .fee-links a,.fee-result .button{width:100%;box-sizing:border-box}
+ .fee-catalogue summary b{white-space:normal;overflow-wrap:anywhere}
+}
+</style>
+</head>
 <body>
 <script>document.documentElement.classList.add("cf-js");</script>
 <a class="cf-skip" href="#main">Skip to content</a>
@@ -205,7 +212,7 @@
   <div class="page-container">
     <section class="page-section" id="simple-pricing" aria-labelledby="prices-title">
       <h2 id="prices-title">Starting fees</h2>
-      <p class="fee-lead">Prices include VAT. Open a service to see what’s included and what costs extra.</p>
+      <p class="fee-lead">Prices include VAT. Open a service to see what’s included and what costs extra. <a href="tel:+447497528077">Call 07497 528077</a></p>
       <div class="fee-catalogue">
 <details>
   <summary><strong>Self Assessment</strong><b>From £159 / tax year</b></summary>
@@ -236,7 +243,7 @@
   <div class="fee-links"><a href="#fee-finder" data-estimate="company" hidden>Find my starting fee →</a><a href="/limited-company-accountants/">Limited company accounts</a><a href="/management-accounts/">Management accounts</a><a href="/contact/#enquiry">Request a quote</a></div>
 </details>
 <details>
-  <summary><strong>Year-end company accounts only</strong><b>From £106.80 / year</b></summary>
+  <summary><strong>Year-end company accounts only</strong><b>Dormant from £106.80 / year · Trading from £418.80 / year</b></summary>
   <dl>
     <div><dt>Dormant company</dt><dd>From £106.80 / year<small>£89 + VAT</small></dd><dd>Dormant company accounts only. Confirmation statements are separate.</dd></div>
     <div><dt>Trading company without VAT registration</dt><dd>From £418.80 / year<small>£349 + VAT</small></dd><dd>Annual accounts and CT600 from complete, reconciled records. No ongoing support.</dd></div>
@@ -327,6 +334,7 @@
           </div>
           <a class="button button-light" href="/contact/#enquiry">Request a written quote</a>
           <button class="fee-copy" id="copy-fee" type="button" hidden>Copy estimate</button>
+          <a class="fee-copy" href="tel:+447497528077">Call 07497 528077</a>
           <span id="copied" role="status"></span>
         </aside>
       </div>
