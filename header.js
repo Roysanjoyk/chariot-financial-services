@@ -140,6 +140,7 @@ window.chariotCampaignFields = function () {
   if (source !== 'facebook') return {};
   const allowed = [
     ['social', 'sa_2025_26', ['profile_sa', 'featured_sa', 'paye', 'mileage', 'home_working', 'agent_fees', 'fees', 'records']],
+    ['social', 'chariot_enquiries', ['contact_button']],
     ['social', 'gp_locums', ['profile_gp', 'featured_gp', 'salaried_gp']],
     ['paid_social', 'sa_2025_26', ['records_ad']]
   ];
