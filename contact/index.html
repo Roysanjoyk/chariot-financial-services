@@ -118,7 +118,8 @@
         </div>
 
         <div class="contact-form-panel" id="enquiry" style="scroll-margin-top:7rem">
-          <h2>Request a conversation</h2>
+          <h2 id="cf-enquiry-title">Request a conversation</h2>
+          <p id="cf-quote-note" hidden>We’ll confirm the scope and fee in writing before you decide.</p>
           <form class="contact-form" action="https://formsubmit.co/info@chariotfinancialservices.com" method="POST">
             <input type="hidden" name="_subject" value="New conversation request from the Chariot website">
             <input type="hidden" name="_template" value="table">
@@ -184,8 +185,9 @@
 
             <div class="form-group">
               <label for="cf-message">Anything you would like us to know <span class="form-optional">(optional)</span></label>
-              <textarea id="cf-message" name="message" aria-describedby="cf-message-hint"></textarea>
-              <p class="form-hint" id="cf-message-hint">A few lines is plenty. Please do not include bank details, passwords, National Insurance numbers, patient or client information, or confidential documents. We can agree a suitable way to share documents later.</p>
+              <p class="form-hint" id="cf-message-hint">A few lines is plenty.</p>
+              <textarea id="cf-message" name="message" aria-describedby="cf-message-hint cf-message-privacy"></textarea>
+              <p class="form-hint" id="cf-message-privacy">Please leave out tax references, bank details, passwords, National Insurance numbers, patient or client information and confidential documents. We can agree how to share records later.</p>
             </div>
 
             <button class="button button-primary" type="submit">Send request</button>
@@ -199,16 +201,32 @@
   const choices = new Map([['tax','Self Assessment tax return'],['business','Management accounts'],['tax-review','Tax'],['switch','Switching accountants'],['gp','GP locum accountancy'],['landlord','Property investor or landlord accountancy']]);
   const field = document.getElementById('cf-service');
   if (choices.has(topic) && !field.value) field.value = choices.get(topic);
-  const prompts = new Map([
-    ['Self Assessment tax return', 'For a quote, mention the tax year, types of income and whether your records are ready.'],
-    ['GP locum accountancy', 'Mention any salaried role, how many practices pay you and whether you want monthly or annual help.'],
-    ['Property investor or landlord accountancy', 'Mention the number of properties, how you own them and whether you have agent statements.']
+  const quotes = new Map([
+    ['Self Assessment tax return', {
+      title: 'Request a Self Assessment quote',
+      prompt: 'Which tax year is the return for? Tell us where your income came from and which records you still need to gather.'
+    }],
+    ['GP locum accountancy', {
+      title: 'Request a GP locum quote',
+      prompt: 'Do you need monthly bookkeeping, a tax return or both? Mention any salaried role and roughly how many practices pay you. Leave out practice and patient names.'
+    }],
+    ['Property investor or landlord accountancy', {
+      title: 'Request a landlord accounting quote',
+      prompt: 'How many properties do you let? Tell us how you own them and whether you have letting agent statements.'
+    }]
   ]);
+  const heading = document.getElementById('cf-enquiry-title');
+  const note = document.getElementById('cf-quote-note');
   const hint = document.getElementById('cf-message-hint');
-  const originalHint = hint.textContent;
+  const defaultTitle = heading.textContent;
+  const defaultHint = hint.textContent;
   function updateHint() {
-    hint.textContent = (prompts.get(field.value) || 'A few lines is plenty.') + originalHint.slice('A few lines is plenty.'.length);
+    const quote = quotes.get(field.value);
+    heading.textContent = quote ? quote.title : defaultTitle;
+    note.hidden = !quote;
+    hint.textContent = quote ? quote.prompt : defaultHint;
   }
+  window.addEventListener('pageshow', updateHint);
   field.addEventListener('change', updateHint);
   updateHint();
 })();
