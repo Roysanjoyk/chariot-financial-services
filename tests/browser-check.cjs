@@ -42,6 +42,56 @@ const fs=require('node:fs');
    // Check the destination without posting any data to FormSubmit.
    assert.equal((await page.goto(origin+new URL(next).pathname)).status(),200);
    assert.equal(await page.evaluate(()=>typeof window.gtag),'undefined');
+   // Exercise the public Facebook journeys on the local copy. All external traffic stays blocked.
+   const config = () => page.evaluate(() => (window.dataLayer || []).find(e => e[0] === 'config')?.[2]);
+   const campaigns = [
+    ['/self-assessment/', 'sa_2025_26', 'sa', 'tax', 'Self Assessment tax return', 'Request a Self Assessment quote'],
+    ['/gp-locum-accountants/', 'gp_locums', 'gp', 'gp', 'GP locum accountancy', 'Request a GP locum quote']
+   ];
+   const checkQuote = async (service, option, title) => {
+    const path = '/contact/?service=' + service + '#enquiry';
+    await page.locator('main a[href="' + path + '"]').first().click();
+    await page.waitForURL(origin + path);
+    assert.equal(await page.inputValue('#cf-service'), option);
+    assert.equal(await page.innerText('#cf-enquiry-title'), title);
+    assert.ok(await page.isVisible('#cf-quote-note'));
+    assert.match(await page.innerText('#cf-message-privacy'), /tax references/);
+    assert.equal(await page.inputValue('#cf-message'), '');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Quote form overflow');
+    await page.selectOption('#cf-service', 'Payroll');
+    assert.equal(await page.innerText('#cf-enquiry-title'), 'Request a conversation');
+    assert.ok(await page.isHidden('#cf-quote-note'));
+   };
+   await page.goto(origin + '/insights/self-assessment-records/');
+   await checkQuote(...campaigns[0].slice(3));
+   for(const [path, campaign, suffix, ...details] of campaigns) {
+    const tagged = origin + path + '?utm_source=facebook&utm_medium=social&utm_campaign=' + campaign + '&utm_content=';
+    await page.goto(tagged + 'profile_' + suffix);
+    assert.equal(await config(), undefined, 'Analytics must remain off after rejection');
+    await checkQuote(...details);
+   }
+   await page.evaluate(() => localStorage.removeItem('chariot_consent'));
+   for(const [path, campaign, suffix] of campaigns) {
+    const tagged = origin + path + '?utm_source=facebook&utm_medium=social&utm_campaign=' + campaign + '&utm_content=';
+    for(const placement of ['profile_', 'featured_']) {
+     const content = placement + suffix;
+     await page.goto(tagged + content + '&fbclid=ignore_this_value');
+     if(suffix === 'sa' && placement === 'profile_') await page.locator('#accept-cookies').click();
+     const fields = await config();
+     assert.equal(fields.page_location, origin + path);
+     assert.equal(fields.campaign_source, 'facebook');
+     assert.equal(fields.campaign_medium, 'social');
+     assert.equal(fields.campaign_name, campaign);
+     assert.equal(fields.campaign_content, content);
+     assert.ok(!JSON.stringify(fields).includes('ignore_this_value'));
+    }
+    await page.goto(tagged + 'profile_' + suffix + '&utm_content=duplicate');
+    assert.equal((await config()).campaign_content, undefined);
+   }
+   await page.goto(origin + '/contact/');
+   await page.evaluate(() => window.ChariotCookies.withdrawConsent());
+   await page.locator('#reject-cookies').click();
+   console.log(name + ' Facebook consent, campaign tags, records guide and quote routes passed');
    // Intercept every provider request locally. Never send a real enquiry.
    let posts=0;
    const leads=()=>page.evaluate(()=>(window.dataLayer||[]).filter(e=>e[1]==='generate_lead').length);
