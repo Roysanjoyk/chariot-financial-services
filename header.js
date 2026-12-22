@@ -126,3 +126,23 @@
 
 /* Shared event tracking on pages using the common header. */
 (function () { const s = document.createElement("script"); s.src = "/analytics-events.js"; document.head.appendChild(s); })();
+
+/* Return only known campaign values. Called by the two consent-gated GA initialisers.
+   Keep page_location query-free and never copy free text, identifiers or form values. */
+window.chariotCampaignFields = function () {
+  const params = new URLSearchParams(location.search);
+  function one(key) {
+    const items = params.getAll('utm_' + key);
+    return items.length === 1 ? items[0] : null;
+  }
+  const source = one('source'), medium = one('medium');
+  const name = one('campaign'), content = one('content');
+  if (source !== 'facebook') return {};
+  const allowed = [
+    ['social', 'sa_2025_26', ['profile_sa', 'featured_sa', 'paye', 'mileage', 'home_working', 'agent_fees', 'fees', 'records']],
+    ['social', 'gp_locums', ['profile_gp', 'featured_gp', 'salaried_gp']],
+    ['paid_social', 'sa_2025_26', ['records_ad']]
+  ];
+  if (!allowed.some(([m, n, values]) => medium === m && name === n && values.includes(content))) return {};
+  return {campaign_source: source, campaign_medium: medium, campaign_name: name, campaign_content: content};
+};

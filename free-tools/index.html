@@ -14,14 +14,14 @@
   <meta property="og:title" content="Free financial health checks | Chariot">
   <meta property="og:description" content="Five free checks for tax records, business finances, GP locums and accountant service. Create a printable action list without signing up.">
   <meta property="og:url" content="https://chariotfinancialservices.com/free-tools/">
-  <meta property="og:image" content="https://chariotfinancialservices.com/chariot-social-card.png">
+  <meta property="og:image" content="https://chariotfinancialservices.com/assets/social/checks-dec26.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="Chariot Financial Services. Accounting with clarity. Finance with perspective.">
+  <meta property="og:image:alt" content="Ready for your tax review? — Get a printable list of missing records. Chariot Financial Services.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Free financial health checks | Chariot">
   <meta name="twitter:description" content="Five free checks for tax records, business finances, GP locums and accountant service. Create a printable action list without signing up.">
-  <meta name="twitter:image" content="https://chariotfinancialservices.com/chariot-social-card.png">
+  <meta name="twitter:image" content="https://chariotfinancialservices.com/assets/social/checks-dec26.png">
   <link rel="icon" href="/CFSL_Logo.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/SourceSans3-Upright.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
@@ -129,7 +129,7 @@ function render(){
  stage.querySelector('form').onsubmit=e=>{e.preventDefault();answers[step-1]=e.target.elements.answer.value;step++;render()};
  }else{
  const r=result(answers);
- stage.innerHTML='<h3>'+r.score+'</h3>'+(r.items.length?'<p>For each “No” or “Not sure”, here is one step to take.</p><ul>'+r.items.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>No follow-up items arose from your answers. Revisit this check when your circumstances change.</p>')+'<p><button id="back">Back</button><button id="printList">Print or save PDF</button><button id="resetCheck">Restart</button></p><a class="review" href="/contact/?service='+tool[0][0]+'#enquiry">Request a free introductory consultation →</a><p>Only the service is preselected. You can change it. Your answers stay here.</p><a href="'+tool[0][3]+'">View relevant support</a>';
+ stage.innerHTML='<h3>'+r.score+'</h3>'+(r.items.length?'<p>For each “No” or “Not sure”, here is one step to take.</p><ul>'+r.items.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>No follow-up items arose from your answers. Revisit this check when your circumstances change.</p>')+'<p><button id="back">Back</button><button id="printList">Print or save PDF</button><button id="resetCheck">Restart</button></p><a class="review" href="/contact/?service='+tool[0][0]+'#enquiry">'+(tool[0][0]==='tax'?'Request a fixed Self Assessment quote':tool[0][0]==='gp'?'Ask about monthly GP locum bookkeeping':'Request a free introductory consultation')+' →</a><p>Only the service is preselected. You can change it. Your answers stay here.</p><a href="'+tool[0][3]+'">'+(tool[0][0]==='tax'?'See Self Assessment fees and scope':tool[0][0]==='gp'?'Read the GP locum records checklist':'View relevant support')+'</a>';
  el('printList').onclick=()=>window.print();el('resetCheck').onclick=route;
  }
  if(el('back')) el('back').onclick=()=>{step--;render()};

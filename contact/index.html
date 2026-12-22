@@ -196,9 +196,21 @@
 <script>
 (function(){
   const topic = new URLSearchParams(location.search).get('service');
-  const choices = new Map([['tax','Self Assessment tax return'],['business','Management accounts'],['tax-review','Tax'],['switch','Switching accountants'],['gp','GP locum accountancy']]);
+  const choices = new Map([['tax','Self Assessment tax return'],['business','Management accounts'],['tax-review','Tax'],['switch','Switching accountants'],['gp','GP locum accountancy'],['landlord','Property investor or landlord accountancy']]);
   const field = document.getElementById('cf-service');
   if (choices.has(topic) && !field.value) field.value = choices.get(topic);
+  const prompts = new Map([
+    ['Self Assessment tax return', 'For a quote, mention the tax year, types of income and whether your records are ready.'],
+    ['GP locum accountancy', 'Mention any salaried role, how many practices pay you and whether you want monthly or annual help.'],
+    ['Property investor or landlord accountancy', 'Mention the number of properties, how you own them and whether you have agent statements.']
+  ]);
+  const hint = document.getElementById('cf-message-hint');
+  const originalHint = hint.textContent;
+  function updateHint() {
+    hint.textContent = (prompts.get(field.value) || 'A few lines is plenty.') + originalHint.slice('A few lines is plenty.'.length);
+  }
+  field.addEventListener('change', updateHint);
+  updateHint();
 })();
 </script>
         </div>

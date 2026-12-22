@@ -454,7 +454,8 @@
       anonymize_ip: true,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
-      page_location: location.origin + location.pathname
+      page_location: location.origin + location.pathname,
+      ...(window.chariotCampaignFields ? window.chariotCampaignFields() : {})
     });
 
     if (location.pathname === "/contact/thank-you/") {

@@ -712,7 +712,10 @@
       s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA_ID);
       document.head.appendChild(s);
       window.gtag("js", new Date());
-      window.gtag("config", GA_ID, {allow_google_signals: false, allow_ad_personalization_signals: false, page_location: location.origin + location.pathname});
+      window.gtag("config", GA_ID, Object.assign({
+        allow_google_signals: false, allow_ad_personalization_signals: false,
+        page_location: location.origin + location.pathname
+      }, window.chariotCampaignFields ? window.chariotCampaignFields() : {}));
     }
 
     function withdrawAnalytics() {
@@ -776,7 +779,13 @@
     document.getElementById("pref-close").addEventListener("click", closePrefs);
 
     var existing = readConsent();
-    if (existing) { if (existing.analytics) loadAnalytics(); }
+    if (existing) {
+      // The shared campaign allowlist is defined by the deferred header script.
+      if (existing.analytics) document.addEventListener("DOMContentLoaded", function () {
+        var current = readConsent();
+        if (current && current.analytics) loadAnalytics();
+      }, { once: true });
+    }
     else showBanner();
 
   })();
