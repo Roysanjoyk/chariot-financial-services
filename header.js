@@ -27,6 +27,18 @@
     startup.closest("li").after(advisory);
   }
 
+  var accounting = nav.querySelector('#sub-services a[href="/accounting/"]');
+  if (accounting && !nav.querySelector('a[href="/ixbrl-tagging/"]')) {
+    var taggingItem = document.createElement("li");
+    var tagging = document.createElement("a");
+    tagging.className = "cf-nav__link";
+    tagging.href = "/ixbrl-tagging/";
+    tagging.textContent = "iXBRL Conversion & Tagging";
+    if (location.pathname === "/ixbrl-tagging/") tagging.setAttribute("aria-current", "page");
+    taggingItem.appendChild(tagging);
+    accounting.closest("li").after(taggingItem);
+  }
+
   // Shared desktop and mobile links, in order after Pricing.
   var list = nav.querySelector(".cf-nav__list");
   function addMenuLink(path, title, previous) {

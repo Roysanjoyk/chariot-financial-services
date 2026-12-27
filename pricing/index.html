@@ -37,7 +37,7 @@
 .fees .page-title em{color:#80622f}
 .fees .page-intro-section{padding-bottom:24px}
 .fees .fee-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px;scroll-margin-top:12px}
-.fee-switch a{display:flex;gap:14px;align-items:center;padding:17px 18px;border:1px solid var(--line);background:white;text-decoration:none;line-height:1.35;border-radius:5px}
+.fee-switch a{transition:none;display:flex;gap:14px;align-items:center;padding:17px 18px;border:1px solid var(--line);background:white;text-decoration:none;line-height:1.35;border-radius:5px}
 .fee-switch svg{width:26px;height:26px;flex-shrink:0;color:#826126;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .fee-switch strong{display:block;font-size:1.15rem;font-weight:650}
 .fee-switch small{display:block;color:#4d5b69;font-size:.93rem;margin-top:2px}
@@ -83,6 +83,7 @@
 .fee-result #extra:empty{display:none}
 .fee-result .button{margin-top:6px}
 .fee-result .fee-copy{background:transparent;color:#fff;border:0;min-height:44px;text-decoration:underline;text-underline-offset:4px;padding:5px 10px}
+.fee-result a.fee-copy{display:inline-flex;align-items:center;white-space:nowrap}
 .fee-result .fee-copy:hover{color:#f1d497}
 .fee-result #copied:not(:empty){display:block;margin-top:8px;color:#f1d497}
 .fee-notes{border-top:1px solid var(--line);background:white}
@@ -98,7 +99,7 @@
 }
 @media(max-width:710px){
  .fee-layout{grid-template-columns:minmax(0,1fr)}
- .fees .fee-switch{grid-template-columns:1fr;margin-top:15px}
+ .fees .fee-switch{grid-template-columns:1fr;margin-top:15px;scroll-margin-top:32px}
  .fee-switch a{padding:11px 14px;min-height:46px;gap:12px}
  .fee-switch a:after{content:"→";margin-left:auto}
  .fee-switch a[aria-current]:after{content:"↓"}
@@ -251,6 +252,16 @@
   </dl>
   <div class="fee-links"><a href="#fee-finder" data-estimate="once" hidden>Find my starting fee →</a><a href="/contact/#enquiry">Request a quote</a></div>
 </details>
+<details id="ixbrl-prices">
+  <summary><strong>iXBRL conversion and tagging</strong><b>From £118.80 / set</b></summary>
+  <dl>
+    <div><dt>Up to 15 pages</dt><dd>From £118.80<small>£99 + VAT</small></dd><dd>Tagging and validation for one company and year. Both page bands apply to straightforward, final FRS 105 or FRS 102 Section 1A accounts in editable Word or Excel.</dd></div>
+    <div><dt>16–30 pages</dt><dd>From £178.80<small>£149 + VAT</small></dd><dd>Count every page, including covers and notes. Accounts preparation, tax calculations and filing are separate.</dd></div>
+    <div><dt>Tax computation tagging add-on</dt><dd>From £58.80<small>£49 + VAT</small></dd><dd>One simple, completed Corporation Tax computation of up to five pages in Word or Excel alongside your accounts.</dd></div>
+    <div><dt>Complex or non-standard work</dt><dd>By quotation</dd><dd>Groups, other reporting standards, unusual disclosures, PDFs, over 30 pages, multiple periods, corrections and urgent jobs need review. For complex work we agree an hourly rate and spending limit in writing, with approval before any extra work.</dd></div>
+  </dl>
+  <div class="fee-links"><a href="#fee-finder" data-estimate="ixbrl" hidden>Find my starting fee →</a><a href="/ixbrl-tagging/">How iXBRL tagging works</a><a href="/contact/?service=ixbrl#enquiry">Request an iXBRL quote</a></div>
+</details>
 <details>
   <summary><strong>Business plans and forecasts</strong><b>From £298.80 / project</b></summary>
   <dl>
@@ -285,6 +296,7 @@
 <option value="mtd">Making Tax Digital (quarterly updates)</option>
 <option value="company">Monthly limited company support</option>
 <option value="once">Year-end company accounts only</option>
+<option value="ixbrl">iXBRL conversion and tagging</option>
 <option value="project">Business plan or forecast</option>
 <option value="other">Bookkeeping, payroll or other service</option>
 </select>
@@ -314,6 +326,33 @@
 <select id="status"><option value="nonvat">Trading, not VAT registered</option><option value="vatco">Trading, VAT registered</option><option value="dormant">Dormant</option></select>
 <small>For one financial year. You provide complete records that agree with your bank statements.</small>
 </div>
+<div id="ixbrl" hidden>
+<label for="ix-scope">Which accounts do you have?</label>
+<select id="ix-scope">
+  <option value="unknown">Choose the type of accounts</option>
+  <option value="simple">Simple FRS 105 or FRS 102 Section 1A</option>
+  <option value="group">Group, multi-company or multi-year</option>
+  <option value="specialist">Complex or other standard</option>
+  <option value="repair">Corrections or existing iXBRL files</option>
+  <option value="unsure">Something else or unsure</option>
+</select>
+<label for="ix-pages">File format and page count</label>
+<select id="ix-pages">
+  <option value="unknown">Choose format and length</option>
+  <option value="short">Editable Word or Excel, 1–15 pages</option>
+  <option value="long">Editable Word or Excel, 16–30 pages</option>
+  <option value="large">Over 30 pages</option>
+  <option value="pdf">PDF, scan or other format</option>
+</select>
+<label for="ix-tax">Add Corporation Tax computation tagging?</label>
+<select id="ix-tax">
+  <option value="none">No, accounts only</option>
+  <option value="simple">Yes, simple, up to 5 pages</option>
+  <option value="other">Other computation or unsure</option>
+</select>
+<label class="tick"><input type="checkbox" id="ix-urgent">I need an urgent turnaround</label>
+<small>Count covers and notes. Standard fees cover one company and one year. Any computation must be complete and in editable Word or Excel. <a href="/ixbrl-tagging/">What does tagging include?</a></small>
+</div>
 <div id="project" hidden>
 <label for="type">What are you planning?</label>
 <select id="type"><option value="cash">Cash needs over the next 12 months</option><option value="start">A new business</option><option value="fund">A loan or investment application</option></select>
@@ -332,7 +371,7 @@
             <div><span id="amount"></span> <span id="unit"></span></div>
             <p id="sub"></p><p id="scope"></p><p id="extra"></p>
           </div>
-          <a class="button button-light" href="/contact/#enquiry">Request a written quote</a>
+          <a id="estimate-quote" class="button button-light" href="/contact/#enquiry">Request a written quote</a>
           <button class="fee-copy" id="copy-fee" type="button" hidden>Copy estimate</button>
           <a class="fee-copy" href="tel:+447497528077">Call 07497 528077</a>
           <span id="copied" role="status"></span>
@@ -357,7 +396,7 @@
 const element = id => document.getElementById(id);
 const pound = v => new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2}).format(v);
 const output=(id,text)=>element(id).textContent=text;
-const groups=['tax','mtd','company','once','project','other'];
+const groups=['tax','mtd','company','once','ixbrl','project','other'];
 const standard = {
 simple:['Simple return',159,'per tax year','We prepare, review and file your straightforward return after your approval.'],
 plus:['Sole trader or landlord',239,'per tax year','We review relevant expenses and reliefs, prepare your return and file it after your approval.'],
@@ -383,12 +422,28 @@ function company(volume,books,vat,payroll,reports) {
  'Payroll for up to two people and two review calls a year. '+(books?'We also keep the books for up to 35 transactions a month.':'You keep the books. We file quarterly VAT returns.')+(books&&vat?' The total includes £118.80 per month plus £114 per quarter for VAT filing.':''),extra];
  return ['Core'+(vat?' + VAT filing':payroll?' + payroll':''),58.8+(payroll?30:0)+(vat?38:0),vat?'monthly average':'per month','You keep the books. We handle annual filing and a yearly review call.'+(vat?' Includes £58.80 a month plus £114 a quarter for VAT filing.':payroll?' Includes £58.80 a month plus £30 a month for payroll.':''),extra];
 }
+function tagging(scope,pages,tax,urgent) {
+ const base = pages==='short' ? 99 : pages==='long' ? 149 : null;
+ if(scope!=='simple' || !base || !['none','simple'].includes(tax) || urgent) {
+   const review = urgent || !['simple','unknown'].includes(scope) || ['large','pdf'].includes(pages) || tax==='other';
+   return ['iXBRL conversion and tagging',null,'',
+     review ? 'We’ll review your files and deadline before quoting. Standard page rates do not apply.' : 'Choose your type of accounts and file details to check whether standard fees apply.',
+     'For complex work, we agree an hourly rate and spending limit in writing before starting.'];
+ }
+ const includeTax = tax==='simple';
+ const fee = (base + (includeTax ? 49 : 0)) * 120 / 100;
+ return ['iXBRL '+(includeTax?'accounts and computation':'accounts'),fee,'per set',
+   'Tagging and validation for one company and year, '+(pages==='short'?'up to 15 pages':'16–30 pages')+(includeTax?', plus one completed computation of up to five pages.':'.'),
+   'We confirm the price after reviewing the files. Preparation, tax calculations and filing are separate.'];
+}
 function update(){
  output('copied','');
  const val=id=>element(id).value, checked=id=>element(id).checked;
  let g=val('group'),info;
  for(const id of groups)element(id).hidden=id!==g;
- if(g==='company') info=company(+val('volume'),checked('books'),checked('vat'),checked('pay'),checked('reports'));
+ element('estimate-quote').href=g==='ixbrl'?'/contact/?service=ixbrl#enquiry':'/contact/#enquiry';
+ if(g==='ixbrl') info=tagging(val('ix-scope'),val('ix-pages'),val('ix-tax'),checked('ix-urgent'));
+ else if(g==='company') info=company(+val('volume'),checked('books'),checked('vat'),checked('pay'),checked('reports'));
  else if(g==='mtd'){
  let a=checked('annual'),r=checked('review');
  info=[(r?'MTD Review':'MTD Filing')+(a?'':' · updates only'),29+(a?16:0)+(r?20:0),'per month','Four quarterly updates'+(a?' and your annual Self Assessment return.':'. Your annual return is separate.')+(r?' We check for missing entries and unusual categories.':''),'Bookkeeping and software are separate.'];
@@ -411,6 +466,7 @@ const simpleLink = element('simple-link');
 const switcher = finderLink.closest('nav');
 function selectView(reveal) {
   const advanced = location.hash === '#fee-finder';
+  if (location.hash === '#ixbrl-prices') element('ixbrl-prices').open = true;
   simple.hidden = advanced;
   panel.hidden = !advanced;
   (advanced ? simpleLink : finderLink).removeAttribute('aria-current');
