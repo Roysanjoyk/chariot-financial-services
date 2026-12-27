@@ -149,6 +149,7 @@
                   <option value="">Choose one</option>
               <option value="Accounting &amp; bookkeeping">Accounting &amp; bookkeeping</option>
               <option>Switching accountants</option><option>Limited company accounts</option><option>Self Assessment tax return</option><option value="Tax">Tax</option>
+              <option>iXBRL conversion and tagging</option>
               <option value="VAT">VAT</option>
               <option value="Payroll">Payroll</option>
               <option value="Management accounts">Management accounts</option>
@@ -198,10 +199,14 @@
 <script>
 (function(){
   const topic = new URLSearchParams(location.search).get('service');
-  const choices = new Map([['tax','Self Assessment tax return'],['business','Management accounts'],['tax-review','Tax'],['switch','Switching accountants'],['gp','GP locum accountancy'],['landlord','Property investor or landlord accountancy']]);
+  const choices = new Map([['ixbrl','iXBRL conversion and tagging'],['tax','Self Assessment tax return'],['business','Management accounts'],['tax-review','Tax'],['switch','Switching accountants'],['gp','GP locum accountancy'],['landlord','Property investor or landlord accountancy']]);
   const field = document.getElementById('cf-service');
   if (choices.has(topic) && !field.value) field.value = choices.get(topic);
   const quotes = new Map([
+    ['iXBRL conversion and tagging', {
+      title: 'Request an iXBRL quote',
+      prompt: 'Tell us the file format, page count, number of companies, reporting standard if known and deadline. Mention any group accounts or tax computations. Please leave out client names and figures.'
+    }],
     ['Self Assessment tax return', {
       title: 'Request a Self Assessment quote',
       prompt: 'Which tax year is the return for? Tell us where your income came from and which records you still need to gather.'
