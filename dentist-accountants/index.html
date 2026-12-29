@@ -31,6 +31,8 @@
   <link rel="stylesheet" href="/header.css">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://chariotfinancialservices.com/"}, {"@type": "ListItem", "position": 2, "name": "Accountants for Dentists"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","@id":"https://chariotfinancialservices.com/dentist-accountants/#service","name":"Accounting for dentists and dental practices","serviceType":"Accounting for dentists and dental practices","url":"https://chariotfinancialservices.com/dentist-accountants/","description":"Accounting and tax support for dentists and dental practices in Peterborough and across the UK.","provider":{"@type":"AccountingService","@id":"https://chariotfinancialservices.com/#practice","name":"Chariot Financial Services","url":"https://chariotfinancialservices.com/"},"areaServed":{"@type":"Country","name":"United Kingdom"}}</script>
+  <link rel="stylesheet" href="/assets/checks/payments.css">
+  <script src="/assets/checks/payments.js" defer></script>
 </head>
 <body>
 <script>document.documentElement.classList.add("cf-js");</script>
@@ -112,6 +114,16 @@
 <section class="page-section"><div class="page-container"><div class="service-overview">
 <div class="service-overview-main prose"><h2>How we can help</h2><ul class="service-feature-list service-feature-list--cols"><li>Associate income and Self Assessment</li><li>Practice accounts and bookkeeping</li><li>Tax planning and cash reserves</li><li>Payroll and management accounts</li><li>VAT considerations for different activities</li></ul>
 <div class="content-callout"><h3>How much of your income is available after tax and practice costs?</h3><p>We can review the figures and help you plan for upcoming liabilities without assuming all dental income receives the same tax treatment.</p></div>
+<h2 id="associate-payment" style="scroll-margin-top:7rem">How do I check my dental associate payment?</h2>
+<p>Start with your share of fees after the practice split. If the statement shows £4,000 due to you before £280 of lab fees, expect £3,720 in your bank. If the lab charge is already included in the net figure, counting it again would create a false shortfall.</p>
+<div class="payment-check" hidden role="group" aria-labelledby="check-associate" data-payment-check="subtract" data-follow-up="Compare your share of lab costs, any adjustments and the dates covered by the payment.">
+  <h3 id="check-associate">Does the practice statement match your bank?</h3>
+  <p>Use one statement. Include only amounts withheld from your share. Enter 0 if there are none. Use amounts only. This check runs in your browser.</p>
+  <div class="payment-fields"><label>Your share before deductions (£)<input inputmode="decimal" type="text" maxlength="14" autocomplete="off" placeholder="4000"></label><label>Deductions from your share (£)<input inputmode="decimal" type="text" maxlength="14" autocomplete="off" placeholder="280"></label><label>Bank deposit (£)<input inputmode="decimal" type="text" maxlength="14" autocomplete="off" placeholder="3720"></label></div>
+  <div class="payment-actions"><button type="button" data-calculate>Check payment</button><button type="button" data-clear>Clear figures</button></div>
+  <p role="status" aria-live="polite" aria-atomic="true">Enter all three figures to compare the expected payment with your bank deposit.</p>
+</div>
+<p>For a combined transfer, add up the statements it covers before comparing the figures. Keep the original statements and exclude patient details.</p>
 <h2>What happens next?</h2><p>Tell us about your work, business structure and current accounting arrangements. We will discuss your needs and agree the scope and fees before starting any engagement.</p><p><a href="/insights/dentist-bookkeeping-checklist/">Use the dental bookkeeping checklist</a>.</p>
 </div>
 <aside class="service-overview-aside" aria-label="Related services"><div class="aside-block"><h2 class="aside-label">Related services</h2><ul class="aside-links"><li><a href="/accounting/">Accounting and tax</a></li><li><a href="/tax/">Tax support</a></li><li><a href="/management-accounts/">Management accounts</a></li><li><a href="/about/">Meet the principal</a></li></ul></div></aside>

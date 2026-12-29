@@ -52,6 +52,8 @@
 .sa details p{max-width:78ch}
 @media(max-width:800px){.sa-grid{display:block;padding:26px 0 0}.sa aside{margin-top:28px}.sa-actions .button{width:100%}.sa-block{padding:32px 0}}
 </style>
+  <link rel="stylesheet" href="/assets/checks/payments.css">
+  <script src="/assets/checks/payments.js" defer></script>
 </head>
 <body>
 <script>document.documentElement.classList.add("cf-js");</script>
@@ -129,6 +131,16 @@
 <div class="sa-grid"><div><h1>CIS accountants for construction businesses</h1><p>Get help matching construction payments to invoices and deduction statements. Tell us whether you pay subcontractors, work as one, or do both.</p>
 <div class="sa-actions"><a class="button button-light" href="/contact/">Book a free introductory consultation</a><a class="button button-ghost" href="tel:+447497528077">Call 07497 528077</a></div></div>
 <aside><h2>Start with one job</h2><p>Choose a recent invoice, the corresponding payment statement and the amount received. We can use that example to identify where your records differ.</p><a href="/pricing/">View our fees</a></aside></div></div></section>
+<section class="sa-wrap sa-block"><h2 id="statement-payment" style="scroll-margin-top:7rem">Does my CIS statement match what I was paid?</h2>
+<p>For one payment with no VAT, retention or other adjustments, subtract the CIS deduction on the statement from the gross payment. A £2,500 payment less a £400 deduction leaves £2,100. Materials can affect the calculation of the deduction. Do not subtract them again from the money due.</p>
+<div class="payment-check" hidden role="group" aria-labelledby="check-cis" data-payment-check="subtract" data-follow-up="Check for retentions, VAT, other deductions or several invoices settled together.">
+  <h3 id="check-cis">Compare one CIS payment with your bank</h3>
+  <p>Use the actual deduction on your payment and deduction statement. This checks the transfer only. Use amounts only. This check runs in your browser.</p>
+  <div class="payment-fields"><label>Gross payment (£)<input inputmode="decimal" type="text" maxlength="14" autocomplete="off" placeholder="2500"></label><label>CIS withheld (£)<input inputmode="decimal" type="text" maxlength="14" autocomplete="off" placeholder="400"></label><label>Bank deposit (£)<input inputmode="decimal" type="text" maxlength="14" autocomplete="off" placeholder="2100"></label></div>
+  <div class="payment-actions"><button type="button" data-calculate>Check payment</button><button type="button" data-clear>Clear figures</button></div>
+  <p role="status" aria-live="polite" aria-atomic="true">Enter all three figures to compare the expected payment with your bank deposit.</p>
+</div>
+<p>To check how the contractor arrived at the deduction, use the <a href="/cis-deductions-calculator/">CIS deductions calculator</a> and <a href="https://www.gov.uk/what-you-must-do-as-a-cis-subcontractor/get-paid">HMRC’s payment guidance</a>. Ask for an itemised breakdown if you still cannot explain the difference.</p></section>
 <section class="sa-wrap sa-block"><h2>What we can work through together</h2>
 <div class="pricing-grid"><article class="pricing-card"><h3>For subcontractors</h3><p>We compare the invoiced amount with the bank receipt and deductions shown on the statement. This helps explain the gap between income earned and cash received.</p></article>
 <article class="pricing-card"><h3>For contractors</h3><p>We can review how you record labour, materials and payments across jobs. Agree who handles verification, statements and returns before the next payment run.</p></article>
