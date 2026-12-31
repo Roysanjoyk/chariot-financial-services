@@ -1,0 +1,42 @@
+/* Outlook, straight from Microsoft to this browser. Each person connects their own mailbox. Nothing is stored in the desk. */
+window.OUTLOOK = (() => {
+  const G = 'https://graph.microsoft.com/v1.0', SCOPES = ['User.Read', 'Mail.ReadWrite', 'Calendars.ReadWrite'];
+  let app = null, who = null;
+  const conf = () => window.DESK_CONFIG && window.DESK_CONFIG.outlook;
+  const kept = () => { try { return localStorage.getItem('desk.keep'); } catch { return null; } };
+  async function start() {
+    if (app) return app;
+    app = new msal.PublicClientApplication({auth:{clientId:conf().clientId, authority:'https://login.microsoftonline.com/' + conf().tenant, redirectUri:new URL('app/outlook.html', document.baseURI).href}, cache:{cacheLocation:kept() ? 'localStorage' : 'sessionStorage'}});
+    await app.initialize(); who = app.getAllAccounts()[0] || null; return app;
+  }
+  const fail = c => Object.assign(new Error(c), {code:c});
+  async function token() { try { return (await app.acquireTokenSilent({scopes:SCOPES, account:who})).accessToken; } catch { throw fail('needs_reauth'); } }
+  async function call(path, o = {}) {
+    let r; try { r = await fetch(G + path, {method:o.method || 'GET', headers:{Authorization:'Bearer ' + await token(), 'Content-Type':'application/json', Prefer:'outlook.timezone="GMT Standard Time"'}, body:o.body && JSON.stringify(o.body)}); } catch (e) { throw e.code ? e : fail('offline'); }
+    if (r.status === 401) throw fail('needs_reauth'); if (r.status === 429) throw fail('rate_limited'); if (r.status === 403) throw fail('not_granted'); if (!r.ok) throw fail('failed');
+    return r.status === 204 ? {} : r.json();
+  }
+  const F = '$select=id,subject,from,receivedDateTime,bodyPreview,hasAttachments,isRead,webLink', id = encodeURIComponent;
+  const mail = m => ({uri:'mail:///messages/' + m.id, id:m.id, subject:m.subject || '', sender:(m.from && m.from.emailAddress || {}).address || '', senderName:(m.from && m.from.emailAddress || {}).name || '', receivedDateTime:m.receivedDateTime, summary:m.bodyPreview || '', hasAttachments:m.hasAttachments, isRead:m.isRead, webLink:m.webLink});
+  const T = {
+    async outlook_email_search(a) {
+      if (a.sender) return (await call(`/me/messages?$top=${a.limit || 8}&${F}&$search=${id(`"from:${a.sender.replace(/["\\]/g, '')}"`)}`)).value.map(mail);
+      const n = a.limit || 25, k = a.offset || 0, r = await call(`/me/mailFolders/inbox/messages?$top=${n}&$skip=${k}&$orderby=receivedDateTime%20desc&${F}`);
+      return [...r.value.map(mail), ...(r['@odata.nextLink'] ? [{moreResults:true, nextOffset:k + n}] : [])];
+    },
+    async read_resource(a) { return [await call(`/me/messages/${id(a.uri.replace('mail:///messages/', ''))}?$select=id,body`)]; },
+    async outlook_calendar_search(a) { return (await call(`/me/calendarView?startDateTime=${id(a.afterDateTime)}T00:00:00&endDateTime=${id(a.beforeDateTime)}T23:59:59&$orderby=start/dateTime&$top=${a.limit || 15}&$select=id,subject,start,end,isAllDay,isCancelled`)).value; },
+    async outlook_create_draft(a) { return [await call('/me/messages', {method:'POST', body:{subject:a.subject, body:{contentType:'HTML', content:a.body}, toRecipients:a.to.map(x => ({emailAddress:{address:x}}))}})]; },
+    async outlook_create_reply_draft(a) { const d = await call(`/me/messages/${id(a.messageId)}/createReply`, {method:'POST', body:{}}), h = d.body && d.body.content || ''; const at = h.search(/<body[^>]*>/i), n = at < 0 ? 0 : h.indexOf('>', at) + 1;
+      return [await call(`/me/messages/${id(d.id)}`, {method:'PATCH', body:{body:{contentType:'HTML', content:h.slice(0, n) + a.body + h.slice(n)}}})]; },
+    async outlook_create_event(a) { return [await call('/me/events', {method:'POST', body:{subject:a.subject, start:a.start, end:a.end, body:{contentType:'text', content:a.body}, attendees:a.attendees.map(x => ({emailAddress:{address:x.email, name:x.name}, type:'required'})), isOnlineMeeting:true, onlineMeetingProvider:'teamsForBusiness'}})]; }
+  };
+  const box = {callTool:async (_, t, a) => ({content:(await T[t](a)).map(x => ({type:'text', text:JSON.stringify(x)}))})};
+  return {
+    ready:() => !!conf(),
+    /* Quietly picks up an earlier connection */
+    async resume() { if (!conf()) return null; await start(); return who ? box : null; },
+    async connect() { await start(); const r = await app.loginPopup({scopes:SCOPES, prompt:'select_account'}); who = r.account; app.setActiveAccount(who); return box; },
+    async forget() { if (!conf()) return; try { await start(); await app.clearCache(); } catch {} }
+  };
+})();
