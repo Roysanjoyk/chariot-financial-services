@@ -11,7 +11,7 @@ const store = (k, v) => box(localStorage, k, v), tab = (k, v) => box(sessionStor
 const show = h => { clearInterval(poll); $('#gatein').innerHTML = h; const f = $('#gatein h1'); if (f) { f.tabIndex = -1; f.focus({preventScroll:true}); } };
 const go = (g, t, c = 'btn gate-g') => `<button type="button" class="${c}" data-g="${g}">${t}</button>`, note = m => m ? `<p class="note" role="alert">${m}</p>` : '';
 const pw = (n, l, a) => `<label>${l}<input type="password" name="${n}" autocomplete="${a}" required ${a === 'new-password' ? `minlength="${LONG}"` : ''}></label>`;
-const other = go('out', 'Use a different account', 'link'), or = '<p class="or"><span>or</span></p>';
+const other = go('out', 'Use a different account', 'link');
 const about = (v = {}) => `<label>Your name<input type="text" name="name" autocomplete="name" maxlength="100" required value="${esc(v.name || '')}"></label>
   <label>Phone<input type="tel" name="phone" autocomplete="tel" maxlength="30" required value="${esc(v.phone || '')}"></label>
   <label>How do you work with Chariot?<input type="text" name="role" maxlength="120" required placeholder="For example, bookkeeper" value="${esc(v.role || '')}"></label>
@@ -22,11 +22,11 @@ const S = {
   start:m => location.hash === '#register' ? S.register(m) : S.signin(m),
   signin:m => show(`<h1>Sign in</h1>${note(m)}<form id="signin"><label>Email<input type="email" name="email" autocomplete="username" required value="${esc(store('desk.email') || '')}"></label>${pw('pass', 'Password', 'current-password')}
     <label class="keep"><input type="checkbox" id="keep" ${store('desk.keep') ? 'checked' : ''}><span>Remember me on this computer</span></label><p class="small keepnote">Only tick this on your own computer.</p>
-    <p class="err" id="err" role="alert"></p><button type="submit" class="btn gate-g">Sign in</button></form>${go('forgot', 'Forgotten your password?', 'link')}${or}${go('google', 'Sign in with Google', 'btn ghost gate-g')}
+    <p class="err" id="err" role="alert"></p><button type="submit" class="btn gate-g">Sign in</button></form>${go('forgot', 'Forgotten your password?', 'link')}
     <p class="join">Not registered yet? <a href="#register" data-g="reg">Register for access</a></p>`),
   register:m => show(`<h1>Register for access</h1><p>Use any email address. You can sign in once your request is approved.</p>${note(m)}<form id="register">
     <label>Email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>${pw('pass', `Choose a password (at least ${LONG} characters)`, 'new-password')}${about()}
-    <p class="err" id="err" role="alert"></p><button type="submit" class="btn gate-g">Register</button></form>${or}${go('google', 'Register with Google', 'btn ghost gate-g')}${small}
+    <p class="err" id="err" role="alert"></p><button type="submit" class="btn gate-g">Register</button></form>${small}
     <p class="join">Already approved? <a href="#" data-g="signin">Sign in</a></p>`),
   forgot:() => show(`<h1>Reset your password</h1><form id="forgot"><label>Email<input type="email" name="email" autocomplete="username" required value="${esc(store('desk.email') || '')}"></label><p class="err" id="err" role="alert"></p><button type="submit" class="btn gate-g">Email me a reset link</button></form>${go('signin', 'Back to sign in', 'link')}`),
   checking:() => show('<h1>Practice desk</h1><p>Checking your access</p>'),
@@ -40,7 +40,7 @@ const S = {
   noemail:() => show(`<h1>The approval email didn't send</h1><p>Your request is saved. Wait a minute, then try again.</p>${go('resend', 'Send the email again')}`),
   trouble:() => show(`<h1>Something went wrong</h1><p>Your access couldn't be checked. Check your connection and try again.</p>${go('retry', 'Try again')}${other}`)
 };
-const WHY = {'auth/invalid-credential':'That email or password isn\'t right.','auth/wrong-password':'That email or password isn\'t right.','auth/user-not-found':'That email or password isn\'t right.','auth/invalid-email':'Check the email address.','auth/email-already-in-use':'That email is already registered. Sign in instead, or reset your password.','auth/weak-password':`Choose a longer password, at least ${LONG} characters.`,'auth/password-does-not-meet-requirements':`Choose a stronger password, at least ${LONG} characters.`,'auth/too-many-requests':'Too many tries. Wait a few minutes, then try again.','auth/network-request-failed':'Check your connection and try again.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site, then try again.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':''};
+const WHY = {'auth/invalid-credential':'That email or password isn\'t right.','auth/wrong-password':'That email or password isn\'t right.','auth/user-not-found':'That email or password isn\'t right.','auth/invalid-email':'Check the email address.','auth/email-already-in-use':'That email is already registered. Sign in instead, or reset your password.','auth/weak-password':`Choose a longer password, at least ${LONG} characters.`,'auth/password-does-not-meet-requirements':`Choose a stronger password, at least ${LONG} characters.`,'auth/too-many-requests':'Too many tries. Wait a few minutes, then try again.','auth/network-request-failed':'Check your connection and try again.'};
 const why = e => WHY[e && e.code] ?? 'That didn\'t work. Please try again.', denied = e => e && e.code === 'permission-denied';
 const stop = () => { off.forEach(f => f()); off = []; clearInterval(poll); };
 
@@ -97,8 +97,7 @@ document.addEventListener('submit', async e => {
 document.addEventListener('click', async e => {
   if (e.target.closest('#signout')) return leave();
   const t = e.target.closest('[data-g]'); if (!t) return; const a = t.dataset.g;
-  if (a === 'google') { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'}); t.disabled = true; try { await remember(); await auth.signInWithPopup(p); } catch (x) { t.disabled = false; if ($('#err')) $('#err').textContent = why(x); } }
-  else if (a === 'out') leave();
+  if (a === 'out') leave();
   else if (a === 'retry') check();
   else if (a === 'verified') confirmed();
   else if (a === 'verify') { t.disabled = true; try { await me.sendEmailVerification({url:HERE}); S.verify('Sent. It can take a few minutes.'); } catch (x) { t.disabled = false; $('#err').textContent = why(x); } }
