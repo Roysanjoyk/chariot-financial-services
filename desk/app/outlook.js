@@ -6,13 +6,14 @@ window.OUTLOOK = (() => {
   const kept = () => { try { return localStorage.getItem('desk.keep'); } catch { return null; } };
   async function start() {
     if (app) return app;
+    try { sessionStorage.removeItem('msal.interaction.status'); } catch {} /* left behind if the page was closed half way through signing in */
     app = new msal.PublicClientApplication({auth:{clientId:conf().clientId, authority:'https://login.microsoftonline.com/' + conf().tenant, redirectUri:new URL('app/outlook.html', document.baseURI).href}, cache:{cacheLocation:kept() ? 'localStorage' : 'sessionStorage'}});
     await app.initialize(); who = app.getAllAccounts()[0] || null; return app;
   }
   const fail = c => Object.assign(new Error(c), {code:c});
   async function token() { try { return (await app.acquireTokenSilent({scopes:SCOPES, account:who})).accessToken; } catch { throw fail('needs_reauth'); } }
   async function call(path, o = {}) {
-    let r; try { r = await fetch(G + path, {method:o.method || 'GET', headers:{Authorization:'Bearer ' + await token(), 'Content-Type':'application/json', Prefer:'outlook.timezone="GMT Standard Time"'}, body:o.body && JSON.stringify(o.body)}); } catch (e) { throw e.code ? e : fail('offline'); }
+    let r; try { r = await fetch(G + path, {method:o.method || 'GET', headers:{Authorization:'Bearer ' + await token(), 'Content-Type':'application/json', Prefer:'outlook.timezone="GMT Standard Time"'}, body:o.body && JSON.stringify(o.body), signal:AbortSignal.timeout(3e4)}); } catch (e) { throw typeof e.code === 'string' ? e : fail('offline'); }
     if (r.status === 401) throw fail('needs_reauth'); if (r.status === 429) throw fail('rate_limited'); if (r.status === 403) throw fail('not_granted'); if (!r.ok) throw fail('failed');
     return r.status === 204 ? {} : r.json();
   }
