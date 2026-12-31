@@ -236,12 +236,12 @@ async function bodyOf(x){const o=blocks(await mcp.callTool(MS,'read_resource',{u
 
 async function runMail(i,evs){
   const p=P(i),old=p.seen||{},s={...old},o=[],e=p.email.trim().toLowerCase(),L=blocks(await mcp.callTool(MS,'outlook_client_search',{address:e})),In=L.filter(x=>x.way==='in'),Out=L.filter(x=>x.way==='out'),max=(a,b)=>(a||'')>(b||'')?a:b||'';
-  const month=new Date(Date.now()-30*864e5).toISOString(),fresh=In.filter(x=>x.t>(old.in||month));
+  const month=new Date(Date.now()-30*864e5).toISOString(),since=old.v===2&&old.in||month,fresh=In.filter(x=>x.t>since);s.v=2;
   s.in=max(old.in,In[0]&&In[0].t);s.out=max(old.out,Out[0]&&Out[0].t);pmail[i]={list:In.slice(0,8)};
   if(In[0]&&s.in===In[0].t&&s.in>s.out&&!handled(In[0].id))o.push({z:'bad',b:`They wrote last, on ${day(In[0].t)}`,t:`${In[0].subject||'No subject'}. No reply since.`,m:In[0].id});
   else if(fresh.length)o.push({b:`${fresh.length} new email${fresh.length===1?'':'s'}`,t:`The latest was on ${day(fresh[0].t)}.`,m:fresh[0].id});
-  const got=[];for(const x of fresh.filter(x=>x.hasAttachments))for(const f of blocks(await mcp.callTool(MS,'outlook_files',{id:x.id})))got.push({n:f.n,t:x.t});
-  if(got.length){s.files=[...got,...(old.files||[]).filter(a=>!got.some(b=>b.n===a.n&&b.t===a.t))].slice(0,15);o.push({b:`${got.length} file${got.length===1?'':'s'} received`,t:got.map(f=>f.n).join(', ')+'. Tick off what has arrived in their return.'})}
+  const got=[];for(const x of fresh.filter(x=>x.hasAttachments))for(const f of blocks(await mcp.callTool(MS,'outlook_files',{id:x.id})))if(!got.some(g=>g.n===f.n))got.push({n:f.n,t:x.t});
+  if(got.length){s.files=[...got,...(old.files||[]).filter(a=>!got.some(b=>b.n===a.n))].slice(0,40);o.push({b:`${got.length} file${got.length===1?'':'s'} received`,t:got.slice(0,6).map(f=>f.n).join(', ')+(got.length>6?`, and ${got.length-6} more. The full list is on their client record.`:'.')+' Tick off what has arrived in their return.'})}
   /* Answers from the questionnaire go into the right return */
   for(const x of In.filter(x=>/tax return answers/i.test(x.subject+x.summary)&&!handled(x.id)).reverse()){
     const b=await bodyOf(x),a=/== ?About you ?==/i.test(b)&&parse(b);if(!a||!a.answers.length||a.email.toLowerCase()!==e)continue;

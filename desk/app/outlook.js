@@ -27,7 +27,7 @@ window.OUTLOOK = (() => {
     },
     /* Every email to or from one person, in any folder, newest first. "way" says who sent it. */
     async outlook_client_search(a) {
-      const A = a.address.trim().toLowerCase(), me = (who.username || '').toLowerCase(), mine = f => f === me || f.endsWith('@chariotfinancialservices.com');
+      const A = a.address.trim().toLowerCase(), me = (who.username || '').toLowerCase(), mine = f => f === me || f.startsWith('/o=') || f.endsWith('@chariotfinancialservices.com'); /* Outlook gives some of your own sent emails an internal "/O=" address */
       return (await call(`/me/messages?$top=25&${F},sentDateTime,isDraft&$search=${id(`"participants:${A.replace(/["\\]/g, '')}"`)}`)).value.filter(m => !m.isDraft).map(m => { const x = mail(m), f = x.sender.toLowerCase(); return {...x, t:m.sentDateTime || m.receivedDateTime, way:f === A ? 'in' : mine(f) ? 'out' : ''}; }).filter(x => x.way && x.t).sort((x, y) => y.t.localeCompare(x.t));
     },
     async outlook_files(a) { return (await call(`/me/messages/${id(a.id)}/attachments?$select=id,name,isInline`)).value.filter(x => !x.isInline && x.name).map(x => ({n:x.name})); },
