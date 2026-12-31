@@ -14,5 +14,8 @@ window.DESK_CONFIG = {
   /* The SharePoint library client documents are filed in. Only someone with a Chariot Microsoft account can open it. */
   files: {
     drive: "b!ujiLpXeBHUiX_WiJLAAJFPh8U8MmlydIokynH3RDOAhAbPypKBXsTrAJG71UaWWF"
-  }
+  },
+  /* Emails that say something has arrived. They never say who or what. Without a key no email is sent, and the desk shows the count. */
+  alerts: { key: "" }
 };
+window.ALERT = subject => { const k = window.DESK_CONFIG.alerts.key; return !k ? Promise.resolve() : fetch('https://api.web3forms.com/submit', {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body:JSON.stringify({access_key:k, subject, from_name:'Chariot practice desk', message:'Open the practice desk to see the details: https://chariotfinancialservices.com/desk/'})}).catch(() => {}); };

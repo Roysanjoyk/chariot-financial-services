@@ -3,7 +3,7 @@
    No client record is requested until an account is allowed. */
 (() => {
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COLS = ['people','returns','cos','utrs','calls','prefs'], IDLE = 30 * 60e3, OFFICE = 'info@chariotfinancialservices.com', NOTICE = 'https://formsubmit.co/ajax/' + OFFICE, HERE = 'https://chariotfinancialservices.com/desk/open.html', LONG = 12;
+const COLS = ['people','returns','cos','utrs','calls','prefs'], IDLE = 30 * 60e3, OFFICE = 'info@chariotfinancialservices.com', HERE = 'https://chariotfinancialservices.com/desk/open.html', LONG = 12;
 let open, auth, db, me = null, off = [], idle, poll, inside = false, busy = false;
 const allowed = new Promise(r => { open = r; });
 const box = (s, k, v) => { try { if (v === undefined) return s.getItem(k); v === null ? s.removeItem(k) : s.setItem(k, v); } catch {} return null; };
@@ -32,7 +32,7 @@ const S = {
   checking:() => show('<h1>Practice desk</h1><p>Checking your access</p>'),
   verify:m => { show(`<h1>Confirm your email address</h1><p>We've emailed a link to <b>${esc(me.email)}</b>. Click it, then come back to this page. If you can't see it, look in Junk.</p>${note(m)}<p class="err" id="err" role="alert"></p>${go('verified', 'I\'ve clicked the link')}${go('verify', 'Send it again', 'link')}<br>${other}`); poll = setInterval(() => confirmed(true), 5000); },
   form:() => show(`<h1>Register for access</h1><p><b>${esc(me.email)}</b> isn't registered yet. Fill this in, and you can sign in once it's approved.</p><form id="ask">${about({name:me.displayName})}<p class="err" id="err" role="alert"></p><button type="submit" class="btn gate-g">Send request</button></form>${small}${other}`),
-  waiting:() => show(`<h1>Your request has been sent</h1><p>It has gone to ${OFFICE} for approval. Once it's approved, sign in as <b>${esc(me.email)}</b>.</p>${other}`),
+  waiting:() => show(`<h1>Your request has been sent</h1><p>Sanjoy will check it. Once it's approved, sign in as <b>${esc(me.email)}</b>.</p>${other}`),
   refused:() => show(`<h1>This desk is private</h1><p>Your request wasn't approved. If you think that's a mistake, please call 07497 528077.</p>${other}`),
   link:() => show('<h1>Approve the first request</h1><p>Checking the link from your email</p>'),
   approver:l => show(`<h1>Approve the owner</h1><p>The first person you approve becomes the owner of the desk. Only approve yourself.</p>${l.map(x => `<div class="askbox"><b>${esc(x.name)}</b><span>${esc(x.email)}</span><span>${esc(x.phone)}, ${esc(x.role)}</span><button type="button" class="btn gate-g" data-g="own" data-id="${esc(x.id)}">This is me. Approve</button></div>`).join('') || '<p><b>There are no requests waiting.</b> Register first, then open the link in the new email.</p>'}<p class="err" id="err" role="alert"></p>`),
@@ -70,7 +70,6 @@ async function confirmed(quiet) {
   if (!quiet && $('#err')) $('#err').textContent = 'It isn\'t confirmed yet. Click the link in the email first.';
 }
 const read = f => { const v = k => f.elements[k].value.trim(); return {name:v('name').slice(0,100), phone:v('phone').slice(0,30), role:v('role').slice(0,120), reason:v('reason').slice(0,500)}; };
-const send = o => fetch(NOTICE, {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body:JSON.stringify({_template:'table', ...o})}).catch(() => {});
 const listen = () => db.collection('requests').get({source:'server'}).then(q => q.docs.map(d => ({id:d.id, ...d.data()})).filter(x => x.status === 'waiting'));
 const mailLink = () => auth.sendSignInLinkToEmail(OFFICE, {url:HERE + '?approve=1', handleCodeInApp:true});
 async function ask(r) {
@@ -79,7 +78,7 @@ async function ask(r) {
      After that, the owner approves people from inside the desk and the mailbox link has no power. */
   let first = false; try { first = !(await db.doc('settings/owner').get({source:'server'})).exists; } catch {}
   if (first) { try { await mailLink(); } catch { S.noemail(); } return; }
-  send({_subject:'Practice desk access request', name:r.name, phone:r.phone, role:r.role, reason:r.reason || '', email:me.email, 'to approve or refuse':'Open ' + HERE + '#access and sign in. Nobody gets in until you approve them there.'});
+  window.ALERT('Someone has asked for access to your practice desk');
 }
 const remember = async () => { const keep = !!($('#keep') && $('#keep').checked); store('desk.keep', keep ? '1' : null); await auth.setPersistence(firebase.auth.Auth.Persistence[keep ? 'LOCAL' : 'SESSION']); };
 
@@ -112,7 +111,7 @@ document.addEventListener('click', async e => {
 /* What the desk itself uses */
 window.DESK = {
   watch:(f, bad) => { off.push(db.collection('requests').onSnapshot(s => f(s.docs.map(d => ({id:d.id, ...d.data(), at:d.data().at ? d.data().at.toMillis() : Date.now()}))), bad)); off.push(db.collection('members').onSnapshot(s => f(null, s.docs.map(d => ({id:d.id, ...d.data()}))), bad)); },
-  approve:r => { const b = db.batch(); b.set(db.doc('members/' + r.id), {name:r.name, email:r.email, at:Date.now()}); b.update(db.doc('requests/' + r.id), {status:'approved'}); return b.commit().then(() => send({_subject:'Your practice desk access is approved', _cc:r.email, name:r.name, message:'You can now sign in at https://chariotfinancialservices.com/desk/ as ' + r.email + '.'})); },
+  approve:r => { const b = db.batch(); b.set(db.doc('members/' + r.id), {name:r.name, email:r.email, at:Date.now()}); b.update(db.doc('requests/' + r.id), {status:'approved'}); return b.commit(); },
   refuse:r => db.doc('requests/' + r.id).update({status:'refused'}),
   remove:id => { const b = db.batch(); b.delete(db.doc('members/' + id)); b.delete(db.doc('requests/' + id)); return b.commit(); },
   async restore(o) { for (const c of COLS) for (const id of Object.keys(o[c] || {})) await db.doc(c + '/' + id).set(o[c][id]); }

@@ -36,7 +36,7 @@
   document.addEventListener("submit", function (e) {
     if (!e.target.matches("form.contact-form")) return;
     queueMicrotask(() => {
-      if (!e.defaultPrevented) send("enquiry_submit_attempt");
+      if (!e.defaultPrevented || "sends" in (e.target.dataset || {})) send("enquiry_submit_attempt");
     });
   });
 })();

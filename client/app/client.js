@@ -2,11 +2,11 @@
    The project's access rules decide what each person may open. This file only draws it. */
 (() => {
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LONG = 12, IDLE = 30 * 60e3, NOTICE = 'https://formsubmit.co/ajax/info@chariotfinancialservices.com', {longDate, fullTime, size} = AREA;
+const LONG = 12, IDLE = 30 * 60e3, {longDate, fullTime, size} = AREA;
 const box = (s, k, v) => { try { if (v === undefined) return s.getItem(k); v === null ? s.removeItem(k) : s.setItem(k, v); } catch {} return null; }, store = (k, v) => box(localStorage, k, v), tab = (k, v) => box(sessionStorage, k, v);
 let auth, db, me = null, off = [], idle, busy = false, P = null, pid = '', files = [], signs = [], ans = [], view = '', cur = null, up = {}, note1 = '', pick = null;
 /* The invitation is taken out of the address straight away, so it isn't left in the browser's history or shared by mistake */
-const inv = /^#join=([\w-]+)\.([\w-]{20,80})$/.exec(location.hash); if (inv) { tab('cl.join', inv[1] + '.' + inv[2]); history.replaceState(null, '', location.pathname); }
+const inv = /^#(?:join=)?([\w-]+)\.([\w-]{16,80})$/.exec(location.hash); if (inv) { tab('cl.join', inv[1] + '.' + inv[2]); history.replaceState(null, '', location.pathname); }
 const joining = () => { const v = tab('cl.join'); return v ? v.split('.') : null; };
 const note = m => m ? `<p class="note" role="alert">${m}</p>` : '', er = '<p class="err" id="err" role="alert"></p>', btn = (g, t, c = 'link') => `<button type="button" class="${c}" data-g="${g}">${t}</button>`;
 const gate = h => { document.body.classList.add('gated'); $('#page').innerHTML = `<div class="gate"><div class="gatebox">${h}</div></div>`; const x = $('#page h1'); x.tabIndex = -1; x.focus({preventScroll:true}); scrollTo(0, 0); };
@@ -22,8 +22,7 @@ const S = {
 };
 const WHY = {'auth/invalid-credential':'That email or password isn\'t right.','auth/wrong-password':'That email or password isn\'t right.','auth/user-not-found':'That email or password isn\'t right.','auth/invalid-email':'Check the email address.','auth/weak-password':`Choose a longer password, at least ${LONG} characters.`,'auth/password-does-not-meet-requirements':`Choose a stronger password, at least ${LONG} characters.`,'auth/too-many-requests':'Too many tries. Wait a few minutes, then try again.','auth/network-request-failed':'Check your connection and try again.'};
 const why = e => WHY[e && e.code] || 'That didn\'t work. Please try again.', denied = e => e && e.code === 'permission-denied';
-/* Tells the office something has arrived. No names or details go through the email service. */
-const tell = t => fetch(NOTICE, {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body:JSON.stringify({_subject:t, _template:'table', message:'Open the practice desk to see who and what: https://chariotfinancialservices.com/desk/'})}).catch(() => {});
+const tell = t => { window.ALERT && window.ALERT(t); };
 const stop = () => { off.forEach(f => f()); off = []; };
 async function leave(m) { busy = true; stop(); tab('cl.msg', m || null); tab('cl.join', null); try { await auth.signOut(); } catch {} location.reload(); }
 
@@ -118,5 +117,5 @@ document.addEventListener('click', async e => {
 if (!window.DESK_CONFIG) return gate('<h1>Client area</h1><p>The client area isn\'t open yet.</p>');
 const app = firebase.initializeApp(window.DESK_CONFIG.google, 'client'); auth = app.auth(); db = app.firestore(); /* its own name keeps it apart from a staff sign-in in the same browser */ const msg = tab('cl.msg') || ''; tab('cl.msg', null);
 auth.onAuthStateChanged(u => { if (busy) return; me = u; if (u) check(); else { stop(); joining() ? S.join(msg) : S.signin(esc(msg)); } });
-addEventListener('hashchange', () => { if (/^#join=/.test(location.hash)) location.reload(); });
+addEventListener('hashchange', () => { if (/^#(?:join=)?[\w-]+\.[\w-]{16,80}$/.test(location.hash)) location.reload(); });
 })();

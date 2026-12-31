@@ -39,7 +39,7 @@ const fs=require('node:fs');
    assert.equal(await page.locator('main form').count(),1);
    const next=await page.locator('main form input[name="_next"]').getAttribute('value');
    assert.equal(next,'https://chariotfinancialservices.com/contact/thank-you/');
-   // Check the destination without posting any data to FormSubmit.
+   // Check the destination without sending any data.
    assert.equal((await page.goto(origin+new URL(next).pathname)).status(),200);
    assert.equal(await page.evaluate(()=>typeof window.gtag),'undefined');
    // Exercise the public Facebook journeys on the local copy. All external traffic stays blocked.
@@ -124,10 +124,14 @@ const fs=require('node:fs');
    // Intercept every provider request locally. Never send a real enquiry.
    let posts=0;
    const leads=()=>page.evaluate(()=>(window.dataLayer||[]).filter(e=>e[1]==='generate_lead').length);
-   await page.route('https://formsubmit.co/**',async route=>{
+   await page.route('https://firestore.googleapis.com/**',async route=>{
     posts++;
-    if(posts===1)return route.fulfill({status:204});
-    return route.fulfill({contentType:'text/html',body:'<script>location.replace('+JSON.stringify(origin+new URL(next).pathname)+')</script>'});
+    const w=route.request().postDataJSON().writes[0];
+    assert.match(w.update.name,/\/enquiries\/[a-z0-9]{15}$/);
+    assert.deepEqual(w.update.fields.email,{stringValue:'test@example.com'});
+    assert.ok(Object.keys(w.update.fields).every(k=>['name','email','phone','service','best_time','preferred_date','message'].includes(k)));
+    assert.equal(w.updateTransforms[0].fieldPath,'at');
+    return route.fulfill({status:posts===1?503:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{}'});
    });
    const send=async()=>{
     await page.fill('#cf-name','Internal test');
@@ -138,8 +142,8 @@ const fs=require('node:fs');
    await page.goto(origin+'/contact/');
    await page.clock.install();
    await send();
-   await page.waitForFunction(()=>document.querySelector('button[type=submit]').disabled);
-   await page.clock.fastForward(21000);
+   await page.waitForFunction(()=>/confirm/.test(document.querySelector('#enquiry-status').textContent));
+   assert.equal(await page.isEnabled('button[type=submit]'),true);
    assert.match(await page.innerText('#enquiry-status'),/couldn’t confirm/);
    assert.equal(await leads(),0);
    assert.equal(posts,1);
@@ -155,7 +159,7 @@ const fs=require('node:fs');
    await page.reload();
    assert.equal(await leads(),0);
    assert.equal(posts,3);
-   console.log(name+' simulated timeout, declined analytics, single lead and refresh passed');
+   console.log(name+' simulated failure, declined analytics, single lead and refresh passed');
    assert.deepEqual(errors,[]);
    await page.close();
   }
