@@ -30,7 +30,7 @@ const S = {
     <p class="join">Already approved? <a href="#" data-g="signin">Sign in</a></p>`),
   forgot:() => show(`<h1>Reset your password</h1><form id="forgot"><label>Email<input type="email" name="email" autocomplete="username" required value="${esc(store('desk.email') || '')}"></label><p class="err" id="err" role="alert"></p><button type="submit" class="btn gate-g">Email me a reset link</button></form>${go('signin', 'Back to sign in', 'link')}`),
   checking:() => show('<h1>Practice desk</h1><p>Checking your access</p>'),
-  verify:m => { show(`<h1>Confirm your email address</h1><p>We've emailed a link to <b>${esc(me.email)}</b>. Click it, then come back to this page. If you can't see it, look in Junk.</p>${note(m)}<p class="err" id="err" role="alert"></p>${go('verified', 'I\'ve clicked the link')}${go('verify', 'Send it again', 'link')}<br>${other}`); poll = setInterval(() => confirmed(true), 5000); },
+  verify:m => { show(`<h1>Confirm your email address</h1><p>We've emailed a link to <b>${esc(me.email)}</b>. Click it, then come back to this page. It comes from noreply@notify.chariotfinancialservices.com. If you can't see it, look in your spam folder, and if it's there press <b>Not spam</b>.</p>${note(m)}<p class="err" id="err" role="alert"></p>${go('verified', 'I\'ve clicked the link')}${go('verify', 'Send it again', 'link')}<br>${other}`); poll = setInterval(() => confirmed(true), 5000); },
   form:() => show(`<h1>Register for access</h1><p><b>${esc(me.email)}</b> isn't registered yet. Fill this in, and you can sign in once it's approved.</p><form id="ask">${about({name:me.displayName})}<p class="err" id="err" role="alert"></p><button type="submit" class="btn gate-g">Send request</button></form>${small}${other}`),
   waiting:() => show(`<h1>Your request has been sent</h1><p>Sanjoy will check it. Once it's approved, sign in as <b>${esc(me.email)}</b>.</p>${other}`),
   refused:() => show(`<h1>This desk is private</h1><p>Your request wasn't approved. If you think that's a mistake, please call 07497 528077.</p>${other}`),
@@ -87,7 +87,7 @@ document.addEventListener('submit', async e => {
   const v = k => f.elements[k].value.trim(), b = f.querySelector('[type=submit]'), er = $('#err'); b.disabled = true; er.textContent = '';
   try {
     if (f.id === 'signin') { await remember(); await auth.signInWithEmailAndPassword(v('email'), f.elements.pass.value); }
-    else if (f.id === 'forgot') { try { await auth.sendPasswordResetEmail(v('email')); } catch (x) { if (x.code !== 'auth/user-not-found') throw x; } S.signin('If that email is registered, a reset link is on its way. Look in Junk too.'); }
+    else if (f.id === 'forgot') { try { await auth.sendPasswordResetEmail(v('email'), {url:HERE}); } catch (x) { if (x.code !== 'auth/user-not-found') throw x; } S.signin('If that email is registered, a reset link is on its way from noreply@notify.chariotfinancialservices.com. If you can\'t see it, look in your spam folder. If it\'s there, press <b>Not spam</b>.'); }
     else if (f.id === 'ask') await ask(read(f));
     else { if (f.elements.pass.value.length < LONG) throw {code:'auth/weak-password'}; const r = read(f); await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); tab('desk.reg', JSON.stringify(r)); busy = true;
       const c = await auth.createUserWithEmailAndPassword(v('email'), f.elements.pass.value); me = c.user; try { await me.updateProfile({displayName:r.name}); } catch {} await me.sendEmailVerification({url:HERE}); busy = false; S.verify(); }
