@@ -24,8 +24,14 @@ window.OUTLOOK = (() => {
       const n = a.limit || 25, k = a.offset || 0, r = await call(`/me/mailFolders/inbox/messages?$top=${n}&$skip=${k}&$orderby=receivedDateTime%20desc&${F}`);
       return [...r.value.map(mail), ...(r['@odata.nextLink'] ? [{moreResults:true, nextOffset:k + n}] : [])];
     },
+    /* Every email to or from one person, in any folder, newest first. "way" says who sent it. */
+    async outlook_client_search(a) {
+      const A = a.address.trim().toLowerCase(), me = (who.username || '').toLowerCase(), mine = f => f === me || f.endsWith('@chariotfinancialservices.com');
+      return (await call(`/me/messages?$top=25&${F},sentDateTime,isDraft&$search=${id(`"participants:${A.replace(/["\\]/g, '')}"`)}`)).value.filter(m => !m.isDraft).map(m => { const x = mail(m), f = x.sender.toLowerCase(); return {...x, t:m.sentDateTime || m.receivedDateTime, way:f === A ? 'in' : mine(f) ? 'out' : ''}; }).filter(x => x.way && x.t).sort((x, y) => y.t.localeCompare(x.t));
+    },
+    async outlook_files(a) { return (await call(`/me/messages/${id(a.id)}/attachments?$select=id,name,isInline`)).value.filter(x => !x.isInline && x.name).map(x => ({n:x.name})); },
     async read_resource(a) { return [await call(`/me/messages/${id(a.uri.replace('mail:///messages/', ''))}?$select=id,body`)]; },
-    async outlook_calendar_search(a) { return (await call(`/me/calendarView?startDateTime=${id(a.afterDateTime)}T00:00:00&endDateTime=${id(a.beforeDateTime)}T23:59:59&$orderby=start/dateTime&$top=${a.limit || 15}&$select=id,subject,start,end,isAllDay,isCancelled`)).value; },
+    async outlook_calendar_search(a) { return (await call(`/me/calendarView?startDateTime=${id(a.afterDateTime)}T00:00:00&endDateTime=${id(a.beforeDateTime)}T23:59:59&$orderby=start/dateTime&$top=${a.limit || 15}&$select=id,subject,start,end,isAllDay,isCancelled,attendees`)).value; },
     async outlook_create_draft(a) { return [await call('/me/messages', {method:'POST', body:{subject:a.subject, body:{contentType:'HTML', content:a.body}, toRecipients:a.to.map(x => ({emailAddress:{address:x}}))}})]; },
     async outlook_create_reply_draft(a) { const d = await call(`/me/messages/${id(a.messageId)}/createReply`, {method:'POST', body:{}}), h = d.body && d.body.content || ''; const at = h.search(/<body[^>]*>/i), n = at < 0 ? 0 : h.indexOf('>', at) + 1;
       return [await call(`/me/messages/${id(d.id)}`, {method:'PATCH', body:{body:{contentType:'HTML', content:h.slice(0, n) + a.body + h.slice(n)}}})]; },
