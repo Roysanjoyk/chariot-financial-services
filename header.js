@@ -75,6 +75,8 @@
   }
 
   function setMenu(open, returnFocus) {
+    // Start the panel below the header, which is taller when it wraps on a phone.
+    nav.style.top = open && !desktop.matches ? Math.round(header.getBoundingClientRect().bottom) + "px" : "";
     body.classList.toggle("cf-menu-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     if (label) label.textContent = open ? "Close" : "Menu";

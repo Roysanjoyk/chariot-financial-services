@@ -611,3 +611,8 @@ main :focus-visible,
   .contact-form .form-row { grid-template-columns: 1fr; }
   .contact-form .button { width: 100%; }
 }
+
+/* Practice desk page: sign in or register */
+.desk-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1.25rem;margin:1.5rem 0 2rem}
+.desk-choice section{display:flex;flex-direction:column;padding:1.25rem;background:var(--page-surface);border:1px solid var(--page-border)}
+.desk-choice h2{margin-top:0}.desk-choice p:last-child{margin:auto 0 0}.desk-choice .button{width:100%}

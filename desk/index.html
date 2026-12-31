@@ -35,6 +35,10 @@
 <script>document.documentElement.classList.add("cf-js");</script>
 <a class="cf-skip" href="#main">Skip to content</a>
 
+<nav class="cf-top" aria-label="Staff">
+  <div class="cf-top__inner"><a class="cf-staff" href="/desk/" aria-current="page">Staff sign-in</a></div>
+</nav>
+
 <header class="cf-header" id="site-header">
   <div class="cf-header__inner">
     <a class="cf-brand" href="/" aria-label="Chariot Financial Services, home">
@@ -42,9 +46,12 @@
       <span class="cf-brand__text">Chariot Financial Services</span>
     </a>
 
-    <button class="cf-menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-cf-menu-toggle>
-      <span class="cf-menu-btn__bars" aria-hidden="true"></span><span class="cf-menu-btn__label">Menu</span>
-    </button>
+    <div class="cf-tools">
+      <a class="cf-staff" href="/desk/" aria-current="page">Staff sign-in</a>
+      <button class="cf-menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-cf-menu-toggle>
+        <span class="cf-menu-btn__bars" aria-hidden="true"></span><span class="cf-menu-btn__label">Menu</span>
+      </button>
+    </div>
 
     <nav class="cf-nav" id="site-nav" aria-label="Primary" data-cf-nav>
       <ul class="cf-nav__list">
@@ -110,8 +117,11 @@
   </div>
   <div class="legal-content">
 
-<p>For Sanjoy and people he has given access to. You sign in with your own Claude account. Client records open only after you sign in.</p>
-<p><a class="button button-primary" href="https://claude.ai/artifact/Nu5fKNi7GAmzobKqeABGi8" rel="noopener noreferrer">Sign in to the practice desk</a></p>
+<p>For Sanjoy and people who work with him.</p>
+<div class="desk-choice">
+  <section><h2>I have access</h2><p>Sign in with your own Claude account. Client records open only after you sign in.</p><p><a class="button button-primary" href="https://claude.ai/artifact/Nu5fKNi7GAmzobKqeABGi8" rel="noopener noreferrer">Sign in to the practice desk</a></p></section>
+  <section><h2>I need access</h2><p>Send a request. Sanjoy checks each one himself before letting anyone in.</p><p><a class="button button-secondary" href="/desk/register/">Register for access</a></p></section>
+</div>
 
 <h2>Are you a client?</h2>
 <p>Please call <a href="tel:+447497528077">07497 528077</a> or email <a href="mailto:info@chariotfinancialservices.com">info@chariotfinancialservices.com</a>.</p>
