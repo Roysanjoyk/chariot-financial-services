@@ -159,28 +159,25 @@
             <p id="cf-direct-status" role="status"></p>
           </div>
           <p>Or use the form below. Please keep confidential details out of your first message.</p>
-          <form class="contact-form" action="https://formsubmit.co/info@chariotfinancialservices.com" method="POST">
-            <input type="hidden" name="_subject" value="New conversation request from the Chariot website">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="_captcha" value="true">
+          <form class="contact-form" data-sends action="mailto:info@chariotfinancialservices.com" method="post" enctype="text/plain">
             <input type="hidden" name="_next" value="https://chariotfinancialservices.com/contact/thank-you/">
             <div class="form-honey" aria-hidden="true"><input type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
 
             <div class="form-row">
               <div class="form-group">
                 <label for="cf-name">Your name</label>
-                <input type="text" id="cf-name" name="name" autocomplete="name" required>
+                <input type="text" id="cf-name" maxlength="100" name="name" autocomplete="name" required>
               </div>
               <div class="form-group">
                 <label for="cf-email">Email address</label>
-                <input type="email" id="cf-email" name="email" autocomplete="email" required>
+                <input type="email" id="cf-email" maxlength="200" name="email" autocomplete="email" required>
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-group">
                 <label for="cf-phone">Telephone <span class="form-optional">(optional)</span></label>
-                <input type="tel" id="cf-phone" name="phone" autocomplete="tel">
+                <input type="tel" id="cf-phone" maxlength="40" name="phone" autocomplete="tel">
               </div>
               <div class="form-group">
                 <label for="cf-service">What would you like help with?</label>
@@ -226,14 +223,14 @@
             <div class="form-group">
               <label for="cf-message">Anything you would like us to know <span class="form-optional">(optional)</span></label>
               <p class="form-hint" id="cf-message-hint">A few lines is plenty.</p>
-              <textarea id="cf-message" name="message" aria-describedby="cf-message-hint cf-message-privacy"></textarea>
+              <textarea id="cf-message" maxlength="4000" name="message" aria-describedby="cf-message-hint cf-message-privacy"></textarea>
               <p class="form-hint" id="cf-message-privacy">Please leave out tax references, bank details, passwords, National Insurance numbers, patient or client information and confidential documents. We can agree how to share records later.</p>
             </div>
 
             <button class="button button-primary" type="submit">Send request</button>
             <p id="enquiry-status" role="status" aria-live="polite" style="margin:0;grid-column:1/-1"></p>
             <p class="form-note" style="grid-column:1/-1">If the thank-you page doesn’t appear, please <a href="mailto:info@chariotfinancialservices.com">email info@chariotfinancialservices.com</a> or call <a href="tel:+447497528077">07497 528077</a> to check your request.</p>
-            <p class="form-note">We use the details you give to reply to you. Your message is delivered to us by a form service, FormSubmit. See our <a href="/privacy-policy/">Privacy Policy</a> for details.</p>
+            <p class="form-note">We use the details you give to reply to you. Your message goes straight into our own records, which are stored in London. See our <a href="/privacy-policy/">Privacy Policy</a> for details.</p>
           </form>
 <script>
 (function(){
@@ -357,34 +354,45 @@
 
 <script src="/header.js" defer></script>
 <script src="/scripts.js" defer></script>
+<script src="/desk/app/config.js" defer></script>
 <script>
 (() => {
   const form = document.querySelector("form.contact-form");
   const status = document.getElementById("enquiry-status");
   const button = form.querySelector('button[type="submit"]');
   let pending = false;
-  let timer;
   function reset(message) {
-    clearTimeout(timer);
     pending = false;
     button.disabled = false;
     button.textContent = "Send request";
     status.textContent = message;
     try { sessionStorage.removeItem("cf.enquiry.sent"); } catch {}
   }
-  form.addEventListener("submit", event => {
-    if (pending) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      return;
-    }
-    if (event.defaultPrevented) return;
+  // Saves the enquiry in Chariot's own database. The access rules there let anyone add one, and only approved people read them.
+  async function save() {
+    const G = window.DESK_CONFIG.google, root = "projects/" + G.projectId + "/databases/(default)/documents", fields = {};
+    for (const [key, value] of new FormData(form)) if (key[0] !== "_" && value.trim()) fields[key] = {stringValue: value.trim()};
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(15)), b => (b % 36).toString(36)).join("");
+    const reply = await fetch("https://firestore.googleapis.com/v1/" + root + ":commit?key=" + G.apiKey, {
+      method: "POST", headers: {"Content-Type": "application/json"}, signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({writes: [{update: {name: root + "/enquiries/" + id, fields}, updateTransforms: [{fieldPath: "at", setToServerValue: "REQUEST_TIME"}], currentDocument: {exists: false}}]})
+    });
+    if (!reply.ok) throw new Error("not saved");
+  }
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (pending) return event.stopImmediatePropagation();
     document.getElementById("cf-direct-status").textContent = "";
     pending = true;
     button.disabled = true;
     button.textContent = "Sending…";
-    status.textContent = "Connecting to FormSubmit. Please complete any verification that appears.";
-    timer = setTimeout(() => reset("We couldn’t confirm your request. Please email or call us before sending again."), 20000);
+    status.textContent = "Sending your request.";
+    try {
+      if (!form.elements._honey.value) { await save(); if (window.ALERT) window.ALERT("New enquiry from your website"); }
+      location.href = new URL(form.elements._next.value).pathname;
+    } catch {
+      reset("We couldn’t confirm your request. Please email or call us before sending again.");
+    }
   });
   window.addEventListener("pageshow", event => {
     if (event.persisted && pending) {

@@ -410,7 +410,7 @@
     if (!readConsent()?.analytics) return;
     // Let all synchronous submit handlers finish before marking a pending return.
     queueMicrotask(() => {
-      if (event.defaultPrevented || !readConsent()?.analytics) return;
+      if ((event.defaultPrevented && !("sends" in event.target.dataset)) || !readConsent()?.analytics) return;
       try { sessionStorage.setItem(leadKey, String(Date.now())); } catch {}
     });
   });
