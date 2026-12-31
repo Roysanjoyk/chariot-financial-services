@@ -75,7 +75,7 @@ function jobMail(c){
   if(c.stage==='todo'||c.stage==='wait'){
     if(c.t==='cs')return{s:`${c.co||'Your company'}: checking the details at Companies House`,b:wrap(c,[`Once a year Companies House needs to know that the details it holds for ${c.co||'your company'} are still right.${d?` This is due by ${d}.`:''}`,'Has anything changed with the directors, the registered address, the shareholders or what the company does?','If nothing has changed, just reply "no changes" and I\'ll take care of it.']),w};
     if(!out.length&&!c.askq){w.push('Nothing is listed as outstanding. Type what you need, or move this on.')}
-    return{s:`${n}${co}: what I need`,b:wrap(c,[`I'm getting ready to start on your ${low1}${co}.`,out.length&&`Please could you send me these, if you haven't already:\n${list(out)}`,c.askq&&c.askq.trim(),c.link&&`Please upload everything here. The link is private to you:\n${c.link}`,c.by?`It would help to have everything by ${isoDay(c.by)}.${d&&!late&&c.by<c.due?` The deadline is ${d}.`:''}`:d&&(c.t==='pay'&&!late?`Payday is ${d}, so the sooner I have these the better.`:SVC[c.t]&&SVC[c.t].lag?'':soon)]),w}}
+    return{s:`${n}${co}: what I need`,b:wrap(c,[`I'm getting ready to start on your ${low1}${co}.`,out.length&&`Please could you send me these, if you haven't already:\n${list(out)}`,c.askq&&c.askq.trim(),c.link&&R.sendTo(c.link),c.by?`It would help to have everything by ${isoDay(c.by)}.${d&&!late&&c.by<c.due?` The deadline is ${d}.`:''}`:d&&(c.t==='pay'&&!late?`Payday is ${d}, so the sooner I have these the better.`:SVC[c.t]&&SVC[c.t].lag?'':soon)]),w}}
   if(c.stage==='check'){w.push('Attach the figures before you send this.');if(s.amt&&b===null)w.push('No amount entered, so the email leaves it out.');
     return{s:`${n}${co}: ready for you to check`,b:wrap(c,[`Your ${low1}${co} is ready for you to check. I've attached the figures.`,b!==null&&s.amt&&(b>0?`The amount to pay is ${gbp(b)}${c.t==='vat'&&d?`, due by ${d}`:c.t==='pay'?`, due by ${day(payeBy(c.p))}`:''}.`:b<0?`HMRC owes you ${gbp(b)}.`:'There is nothing to pay.'),"If you're happy with it, reply to say so and I'll finish it off. If anything looks wrong, tell me and I'll change it."]),w}}
   if(c.stage==='done'){if(s.amt&&b===null)w.push('No amount entered, so the email leaves it out.');
@@ -111,7 +111,7 @@ function chase(p,W,now){
   if(!L.length)return null;
   const one=L.length===1,inv=keys.every(([k])=>k==='inv');
   return{keys,s:inv?'A quick reminder about my invoice':one&&W.length===1&&keys[0][0]==='jobs'?'A quick reminder about your '+lc(jobName(W[0].c)):'A quick reminder: what I still need from you',
-    b:wrap(p,[one?"I'm following up on something I still need from you.":"I'm following up on a few things.",...L,!inv&&up.length&&`You can upload documents here. ${up.length>1?'These links are':'The link is'} private to you:\n${up.join('\n')}`,"If you've already sent something on this list, or anything isn't clear, just let me know."])};
+    b:wrap(p,[one?"I'm following up on something I still need from you.":"I'm following up on a few things.",...L,!inv&&up.length&&(up.length===1&&up[0]===R.AREA_URL?`You can send documents and sign things in your client area:\n${up[0]}`:`You can upload documents here. ${up.length>1?'These links are':'The link is'} private to you:\n${up.join('\n')}`),"If you've already sent something on this list, or anything isn't clear, just let me know."])};
 }
 
 /* Money laundering checks: what is still missing for one client */

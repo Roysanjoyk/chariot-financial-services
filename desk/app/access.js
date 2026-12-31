@@ -16,7 +16,7 @@ const about = (v = {}) => `<label>Your name<input type="text" name="name" autoco
   <label>Phone<input type="tel" name="phone" autocomplete="tel" maxlength="30" required value="${esc(v.phone || '')}"></label>
   <label>How do you work with Chariot?<input type="text" name="role" maxlength="120" required placeholder="For example, bookkeeper" value="${esc(v.role || '')}"></label>
   <label>Why do you need access? (optional)<textarea name="reason" maxlength="500" rows="2">${esc(v.reason || '')}</textarea></label>`;
-const small = '<p class="small">Clients don\'t need to register. Please call 07497 528077. We use these details only to decide on your request. See our <a href="/privacy-policy/">Privacy Policy</a>.</p>';
+const small = '<p class="small">This is for people who work with Chariot. If you\'re a client, use <a href="/client/open.html">Client login</a>. We use these details only to decide on your request. See our <a href="/privacy-policy/">Privacy Policy</a>.</p>';
 const S = {
   setup:() => show('<h1>Practice desk</h1><p>The desk isn\'t switched on yet.</p>'),
   start:m => location.hash === '#register' ? S.register(m) : S.signin(m),
