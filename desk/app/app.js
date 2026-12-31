@@ -1,3 +1,4 @@
+'use strict';
 /* Chariot practice desk, website version: screens and saving. Sign-in is in access.js, Outlook in outlook.js,
    the HMRC page reader in irv.js and the tax rules in rules.js. */
 {
