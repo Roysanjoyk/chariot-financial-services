@@ -29,6 +29,24 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/pages.css">
   <link rel="stylesheet" href="/header.css">
+  <style>
+    .cf-direct { margin: 0 0 1rem; padding-bottom: .95rem; border-bottom: 1px solid var(--page-border); }
+    .cf-direct-links { display: flex; flex-wrap: wrap; gap: .55rem; }
+    .cf-direct-links a {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; min-width: 0; flex: 1 1 11rem; padding: .55rem .7rem;
+      text-align: center; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere;
+      border: 1px solid var(--page-heading); border-radius: 4px; text-decoration: none;
+      background: var(--page-surface); color: var(--page-heading);
+    }
+    .cf-direct-links a:first-child { color: var(--page-surface); background: var(--page-heading); }
+    .cf-direct-links a:hover, .cf-direct-links a:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
+    .cf-direct-links a:focus-visible { outline: 3px solid var(--page-accent-text); outline-offset: 2px; }
+    .cf-direct p { margin: .6rem 0 0; font-size: .91rem; line-height: 1.45; color: var(--page-muted); }
+    .cf-direct p a { color: var(--page-heading); overflow-wrap: anywhere; }
+    .cf-direct [role="status"]:empty { display: none; }
+    .cf-direct [role="status"]:not(:empty) { color: var(--page-heading); font-weight: 600; }
+  </style>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://chariotfinancialservices.com/"}, {"@type": "ListItem", "position": 2, "name": "Contact"}]}</script>
 </head>
 <body>
@@ -131,6 +149,15 @@
         <div class="contact-form-panel" id="enquiry" style="scroll-margin-top:7rem">
           <h2 id="cf-enquiry-title">Request a conversation</h2>
           <p id="cf-quote-note" hidden>We’ll confirm the scope and fee in writing before you decide.</p>
+          <div class="cf-direct">
+            <div class="cf-direct-links">
+              <a href="mailto:info@chariotfinancialservices.com?subject=Chariot%20website%20enquiry">Email Chariot</a>
+              <a href="tel:+447497528077">Call 07497 528077</a>
+            </div>
+            <p>Monday to Friday, 9am–5.30pm UK time.</p>
+            <p id="cf-direct-status" role="status"></p>
+          </div>
+          <p>Or use the form below. Please keep confidential details out of your first message.</p>
           <form class="contact-form" action="https://formsubmit.co/info@chariotfinancialservices.com" method="POST">
             <input type="hidden" name="_subject" value="New conversation request from the Chariot website">
             <input type="hidden" name="_template" value="table">
@@ -350,6 +377,7 @@
       return;
     }
     if (event.defaultPrevented) return;
+    document.getElementById("cf-direct-status").textContent = "";
     pending = true;
     button.disabled = true;
     button.textContent = "Sending…";
@@ -357,7 +385,11 @@
     timer = setTimeout(() => reset("We couldn’t confirm your request. Please email or call us before sending again."), 20000);
   });
   window.addEventListener("pageshow", event => {
-    if (event.persisted) reset("Please check with us before sending the same enquiry again.");
+    if (event.persisted && pending) {
+      const message = "If you didn’t see the thank-you page, please email or call to check before sending again.";
+      reset(message);
+      document.getElementById("cf-direct-status").textContent = message;
+    }
   });
 })();
 </script>
