@@ -3,7 +3,7 @@
 window.PORTAL = X => {
 const {D, P, full, esc, day, short, num, gbp, isoDay, at, iso, first, put, make, rem, log, jobs, workOf, who, me, draw, nav, draft, why, idle} = X, F = window.FILING, SP = () => window.OUTLOOK.files;
 const URL1 = window.R.AREA_URL, JOIN = URL1 + '#', DAYS = 14, NOW = () => firebase.firestore.FieldValue.serverTimestamp(), ms = t => t && t.toMillis ? t.toMillis() : +t || 0;
-const T = {areas:null, inv:{}, files:{}, sign:{}, ans:{}, off:false, on:false, ready:false, busy:'', err:'', stuck:{}, enq:{}, enqOff:false, enqSay:''};
+const T = {areas:null, inv:{}, files:{}, sign:{}, ans:{}, off:false, on:false, ready:null, busy:'', err:'', stuck:{}, enq:{}, enqOff:false, enqSay:''};
 const EST = {serverTimestamps:'estimate'}, seenAt = () => (D.prefs.area || {}).seen || 0;
 let db = null, nf = {}, link = {}, msg = {}, wipe = '', roots = null, pick = {}, last = 0, tid, again = false, mark = 0;
 
@@ -105,7 +105,8 @@ async function one({c, f}) {
 }
 const WHYF = {files_off:'SharePoint filing isn\'t turned on yet.', needs_reauth:'Connect Outlook first, then files can go to SharePoint.', offline:'SharePoint couldn\'t be reached. Filing will try again.', not_granted:'Your Microsoft account can\'t add files to the Clients library.', rate_limited:'SharePoint is busy. Filing will try again.', locked:'A file is locked in SharePoint. Filing will try again.', ask:'More than one SharePoint folder could be right. Choose it on the client\'s record.', type:'This type of file could be unsafe, so it was left out. Ask the client for a PDF or photo.', damaged:'A file didn\'t arrive complete. Ask the client to send it again.', gone:'A file didn\'t arrive complete. Ask the client to send it again.'};
 async function file(force) {
-  if (T.busy) { again = again || !!force; return; } const q = queue(); if (!q.length || !X.mcp()) return idle();
+  if (T.busy) { again = again || !!force; return; } if (!X.mcp()) return idle();
+  const q = queue(); if (!q.length) { if (T.ready === null) T.ready = await SP().ready(); return idle(); } /* nothing to file, but still find out whether filing is on, so the desk doesn't ask for it again */
   T.busy = 'check'; T.ready = await SP().ready(); if (!T.ready) { T.busy = ''; T.err = 'files_off'; return idle(); } T.err = '';
   for (const x of q) { T.busy = x.f.title || x.f.name || 'answers'; idle(); try { await one(x); } catch (e) { const s = e.code || 'failed'; if (!['ask', 'type', 'damaged', 'gone', 'failed'].includes(s)) { T.err = s; break; } } }
   T.busy = ''; idle(); if (again || !T.err && queue().some(x => !T.stuck[x.f.id] && !q.some(y => y.f.id === x.f.id))) { again = false; file(); }
