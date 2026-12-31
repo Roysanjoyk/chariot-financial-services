@@ -7,5 +7,8 @@ window.DESK_CONFIG = {
     projectId: "chariot-practice-desk",
     appId: "1:689976599969:web:2b38a814d963b0492b17e0"
   },
-  outlook: null
+  outlook: {
+    clientId: "fbee01e8-4aac-40e4-96d6-365809a36a38",
+    tenant: "7db14e1b-00ff-4055-a553-d6a80e0f000e"
+  }
 };
