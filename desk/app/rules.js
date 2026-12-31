@@ -111,11 +111,13 @@ function points(c){
   return p;
 }
 
+/* Where to send documents: the client area, or a link pasted in by hand */
+const AREA_URL='https://chariotfinancialservices.com/client/', sendTo=l=>l===AREA_URL?'Please send everything through your client area:\n'+l:'Please upload everything here. The link is private to you:\n'+l;
 /* A ready-written email for each stage */
 function mail(c){
   const w=[],L=[],y=c.year||'',yr=/^\d/.test(y)?y+' ':'',d=due(c),am=c.amend,last=d&&(am?`The last day to change this return is ${d.t}`:`The return and any tax are due by ${d.t}`),out=(c.docs||[]).filter(x=>!x.got).map(x=>x.n),ks=c.ck||{},fg=c.fig||{};
   const idDocs=/^(Photo ID|Proof of address)$/,list=a=>a.map(x=>'- '+x).join('\n'),p=t=>t&&L.push(t);let s='';
-  const link=()=>c.link?p('Please upload everything here. The link is private to you:\n'+c.link):(w.push('No upload link yet. Paste the SharePoint file request link above, or send it separately.'),p("I'll send you a private upload link separately. Please don't email ID or tax references."));
+  const link=()=>c.link?p(sendTo(c.link)):(w.push('No upload link yet. Paste the SharePoint file request link above, or send it separately.'),p("I'll send you a private upload link separately. Please don't email ID or tax references."));
   const by=()=>c.by?p(`It would help to have everything by ${isoDay(c.by)}.${d&&!d.past?` ${last}.`:''}`):d&&!d.past&&p(`${last}, so the sooner I have these the better.`);
   p(`Hello ${first(c)},`);
   if(c.stage==='new'){
@@ -193,7 +195,7 @@ function coPoints(c){
   return p;
 }
 const wrap=(c,L)=>[`Hello ${first(c)},`,...L.filter(Boolean),'Kind regards,\nSanjoy'].join('\n\n'), list=a=>a.map(x=>'- '+x).join('\n');
-const upload=(c,w)=>{if(c.link)return 'Please upload everything here. The link is private to you:\n'+c.link;w.push('No upload link yet. Paste the SharePoint file request link above, or send it separately.');return "I'll send you a private upload link separately."};
+const upload=(c,w)=>{if(c.link)return sendTo(c.link);w.push('No upload link yet. Paste the SharePoint file request link above, or send it separately.');return "I'll send you a private upload link separately."};
 function coMail(c){
   const w=[],d=coDates(c),n=c.co||'your company',yr=c.ye?` for the year to ${isoDay(c.ye)}`:'',out=(c.docs||[]).filter(x=>!x.got).map(x=>x.n),b=num((c.fig||{}).tax),dead=d&&c.kind!=='Dormant'&&d.pay;
   if(c.stage==='info'){const f=num(c.fee);if(!out.length)w.push('Every record is ticked as received. You can move this on.');
@@ -234,6 +236,6 @@ function compare(c){
 }
 /* What needs doing, soonest first */
 const deadline=(k,c)=>{if(k==='returns'){const d=due(c);return d?d.d:null}if(k==='cos'){const d=coDates(c);return d?(d.list.find(x=>x[1]>=new Date(Date.now()-864e5))||d.list[0])[1]:null}return null};
-const R={num,gbp,at,iso,isoDay,day,short,low,STAGES,NEXT,LAST,stage,pos,SAMPLE,parse,G,isOld,first,due,checks,points,mail,addM,coDates,coDocs,coChecks,coPoints,coMail,utrMail,askMail,clean,tidy,compare,KINDS,deadline};
+const R={num,gbp,at,iso,isoDay,day,short,low,STAGES,NEXT,LAST,stage,pos,SAMPLE,parse,G,isOld,first,due,checks,points,mail,addM,coDates,coDocs,coChecks,coPoints,coMail,utrMail,askMail,clean,tidy,compare,KINDS,deadline,AREA_URL,sendTo};
 if(typeof module!=='undefined')module.exports=R;else root.R=R;
 })(this);

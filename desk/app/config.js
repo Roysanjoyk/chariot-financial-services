@@ -10,5 +10,9 @@ window.DESK_CONFIG = {
   outlook: {
     clientId: "fbee01e8-4aac-40e4-96d6-365809a36a38",
     tenant: "7db14e1b-00ff-4055-a553-d6a80e0f000e"
+  },
+  /* The SharePoint library client documents are filed in. Only someone with a Chariot Microsoft account can open it. */
+  files: {
+    drive: "b!ujiLpXeBHUiX_WiJLAAJFPh8U8MmlydIokynH3RDOAhAbPypKBXsTrAJG71UaWWF"
   }
 };

@@ -38,8 +38,27 @@ window.OUTLOOK = (() => {
       return [await call(`/me/messages/${id(d.id)}`, {method:'PATCH', body:{body:{contentType:'HTML', content:h.slice(0, n) + a.body + h.slice(n)}}})]; },
     async outlook_create_event(a) { return [await call('/me/events', {method:'POST', body:{subject:a.subject, start:a.start, end:a.end, body:{contentType:'text', content:a.body}, attendees:a.attendees.map(x => ({emailAddress:{address:x.email, name:x.name}, type:'required'})), isOnlineMeeting:true, onlineMeetingProvider:'teamsForBusiness'}})]; }
   };
+  /* SharePoint. This needs one more permission, asked for separately the first time. The desk only ever uses the one library in config.js. */
+  const FS = ['Files.ReadWrite.All'], drive = () => '/drives/' + window.DESK_CONFIG.files.drive;
+  async function files(path, o = {}) {
+    let t; try { t = (await app.acquireTokenSilent({scopes:FS, account:who})).accessToken; } catch { throw fail('files_off'); }
+    let r; try { r = await fetch(path.startsWith('https://graph.microsoft.com/') ? path : G + drive() + path, {method:o.method || 'GET', headers:{Authorization:'Bearer ' + t, 'Content-Type':o.bytes ? 'application/octet-stream' : 'application/json'}, body:o.bytes || o.body && JSON.stringify(o.body), signal:AbortSignal.timeout(o.bytes ? 18e4 : 3e4)}); } catch { throw fail('offline'); }
+    if (r.status === 401) throw fail('files_off'); if (r.status === 403) throw fail('not_granted'); if (r.status === 404) throw fail('missing'); if (r.status === 409) throw fail('exists'); if (r.status === 423) throw fail('locked'); if (r.status === 429 || r.status >= 500) throw fail('rate_limited'); if (!r.ok) throw fail('failed');
+    return r.json();
+  }
+  const SEL = '$select=id,name,size,webUrl,folder,parentReference', item = x => ({id:x.id, name:x.name, size:x.size, url:x.webUrl, folder:!!x.folder, parent:(x.parentReference || {}).id});
+  const SP = {
+    async ready() { if (!who) return false; try { await app.acquireTokenSilent({scopes:FS, account:who}); return true; } catch { return false; } },
+    async allow() { await start(); if (!who) throw fail('needs_reauth'); await app.acquireTokenPopup({scopes:FS, account:who}); },
+    async list(folder) { let u = (folder ? `/items/${id(folder)}` : '/root') + `/children?$top=200&${SEL}`; const o = []; while (u && o.length < 3000) { const r = await files(u); o.push(...r.value.map(item)); u = r['@odata.nextLink']; } return o; },
+    async get(x) { return item(await files(`/items/${id(x)}?${SEL}`)); },
+    async make(folder, name) { return item(await files((folder ? `/items/${id(folder)}` : '/root') + '/children', {method:'POST', body:{name, folder:{}, '@microsoft.graph.conflictBehavior':'fail'}})); },
+    async save(folder, name, bytes) { return item(await files(`/items/${id(folder)}:/${id(name)}:/content?@microsoft.graph.conflictBehavior=rename`, {method:'PUT', bytes})); },
+    async move(x, folder) { return item(await files(`/items/${id(x)}`, {method:'PATCH', body:{parentReference:{id:folder}}})); }
+  };
   const box = {callTool:async (_, t, a) => ({content:(await T[t](a)).map(x => ({type:'text', text:JSON.stringify(x)}))})};
   return {
+    files:SP,
     ready:() => !!conf(),
     /* Quietly picks up an earlier connection */
     async resume() { if (!conf()) return null; await start(); return who ? box : null; },

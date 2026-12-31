@@ -5,7 +5,7 @@
 const {num,gbp,at,iso,isoDay,day,short,low,STAGES,NEXT,LAST,stage,pos,SAMPLE,parse,G,isOld,first,due,checks,points,mail,coDates,coDocs,coChecks,coPoints,coMail,utrMail,askMail,clean,tidy,compare,KINDS,deadline}=R, {lc,SVC,EVERY,jobName,jobFull,periods,upcoming,ahead,payeBy,mtdEnd,jobMail,total,nextNo,invState,chase,amlGaps,taxYear,addMonths}=W;
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLS=['people','returns','cos','utrs','calls','prefs'], D={people:{},returns:{},cos:{},utrs:{},calls:{},prefs:{},jobs:{},tasks:{},inv:{},time:{},timer:{}};
-const NAV=[['',[['dashboard','Dashboard'],['inbox','Inbox'],['calendar','Calendar']]],['Clients',[['clients','Clients'],['checks','Onboarding'],['hmrc','HMRC']]],['Work',[['work','All work'],['returns','Tax returns'],['companies','Company returns'],['utr','UTR registrations'],['consultations','Consultations'],['reminders','Reminders']]],['Money',[['invoices','Invoices'],['time','Time'],['reports','Reports']]],['Desk',[['access','Who has access']]]];
+const NAV=[['',[['dashboard','Dashboard'],['inbox','Inbox'],['calendar','Calendar']]],['Clients',[['clients','Clients'],['area','Client area'],['checks','Onboarding'],['hmrc','HMRC']]],['Work',[['work','All work'],['returns','Tax returns'],['companies','Company returns'],['utr','UTR registrations'],['consultations','Consultations'],['reminders','Reminders']]],['Money',[['invoices','Invoices'],['time','Time'],['reports','Reports']]],['Desk',[['access','Who has access']]]];
 const KIND={returns:'returns',companies:'cos',utr:'utrs',consultations:'calls',clients:'people',work:'jobs'}, VIEW={returns:'returns',cos:'companies',utrs:'utr',calls:'consultations',people:'clients',jobs:'work'};
 const TZ='Europe/London', MS='Microsoft 365', OPEN=(k,c)=>c.stage!==LAST[k]&&c.stage!=='off';
 let view='dashboard', cur=null, filt=null, dirty=false, sure='', loaded=false, addKind='', db=null, mcp=null, sample=null, downloads=null, user=null, me=null, owner=false, locked='', NAMES={};
@@ -13,19 +13,21 @@ let box={list:null,next:0,more:false,mine:true,open:null,body:'',err:'',busy:fal
 
 /* A job with its client's details filled in */
 const P=id=>D.people[id]||{};
-const full=(k,id)=>{const c=D[k][id];if(!c||k==='people')return c;const p=P(c.pid);return{...c,id,name:p.name||c.name||'No client',hello:p.hello,email:p.email||c.email||'',phone:p.phone||c.phone||'',ck:{...(c.ck||{}),id:!!p.idok,agent:p.agent==='yes'}}};
+const full=(k,id)=>{const c=D[k][id];if(!c||k==='people')return c;const p=P(c.pid);return{...c,id,name:p.name||c.name||'No client',hello:p.hello,email:p.email||c.email||'',phone:p.phone||c.phone||'',...(k!=='calls'&&k!=='utrs'&&!c.link&&CA&&CA.url(c.pid)?{link:CA.url(c.pid)}:{}),ck:{...(c.ck||{}),id:!!p.idok,agent:p.agent==='yes'}}};
 const title=(k,c)=>k==='cos'||k==='jobs'?c.co||c.name:c.name;
 const jobs=pid=>['returns','cos','jobs','utrs','calls'].flatMap(k=>Object.keys(D[k]).filter(i=>D[k][i].pid===pid).map(i=>[k,i]));
 const bare=p=>String(p.name||'').replace(/^(Dr|Mr|Mrs|Ms|Miss)\.? /,''), byName=(a,b)=>bare(a).localeCompare(bare(b));
 const hue=t=>new Date(t).setHours(0,0,0,0), today=()=>hue(Date.now()), days=d=>Math.round((hue(d)-today())/864e5);
 const daysAway=n=>n<0?`${-n} day${n===-1?'':'s'} late`:n===0?'today':n===1?'tomorrow':`in ${n} days`;
 
+/* The client area (portal.js). Things that never show there don't refresh it. */
+let CA=null;const VC1=new Set(['tasks','inv','time','timer']);
 /* Saving: one write at a time for each record */
 const Q={},busy={},tm={};
-function put(k,id,ch){Object.assign(D[k][id],ch,{at:Date.now()});if(!db)return;const p=ref(k,id);Q[p]={...(Q[p]||{}),...ch,at:D[k][id].at};clearTimeout(tm[p]);tm[p]=setTimeout(()=>flush(p),350)}
+function put(k,id,ch){Object.assign(D[k][id],ch,{at:Date.now()});if(!db)return;if(CA&&k!=='prefs'&&!VC1.has(k))CA.sync();const p=ref(k,id);Q[p]={...(Q[p]||{}),...ch,at:D[k][id].at};clearTimeout(tm[p]);tm[p]=setTimeout(()=>flush(p),350)}
 async function flush(p){if(busy[p]||!Q[p])return;const ch=Q[p];delete Q[p];busy[p]=1;try{await db.doc(p).update(JSON.parse(JSON.stringify(ch)))}catch{say("That change didn't save. Check your connection and try again.")}busy[p]=0;if(Q[p])flush(p)}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function make(k,d,id=uid()){D[k][id]={...d,made:Date.now(),at:Date.now()};if(db)db.doc(ref(k,id)).set(JSON.parse(JSON.stringify(D[k][id]))).catch(()=>{$('#offline').hidden=false});return id}
+function make(k,d,id=uid()){D[k][id]={...d,made:Date.now(),at:Date.now()};if(CA&&k!=='prefs'&&!VC1.has(k))CA.sync();if(db)db.doc(ref(k,id)).set(JSON.parse(JSON.stringify(D[k][id]))).catch(()=>{$('#offline').hidden=false});return id}
 const person=(name,email,extra={})=>{const e=(email||'').toLowerCase(),f=Object.keys(D.people).find(i=>e&&(P(i).email||'').toLowerCase()===e||!e&&P(i).name===name);return f||make('people',{name,email:email||'',phone:'',status:'Client',agent:'',irv:'',notes:'',...extra})};
 const setK=(k,id,key,v)=>{const[a,b]=key.split('.');if(!b){put(k,id,{[a]:v});return}const o={...(D[k][id][a]||{}),[b]:v};put(k,id,{[a]:o,...(a==='aml'&&o.id&&o.addr?{idok:true}:{})})};
 const pref=(id,ch)=>{if(D.prefs[id])put('prefs',id,ch);else make('prefs',ch,id)};
@@ -33,7 +35,7 @@ const entry=s=>({t:Date.now(),s,...(me?{u:me}:{})}), log=(c,s)=>[...(c.log||[]),
 const byWho=l=>l.u&&l.u!==me?`, by ${esc(NAMES[l.u]||'someone with access')}`:'';
 const say=t=>{const e=$('#say');if(e)e.textContent=t};
 const COVER=new Set(['name','email','phone','year','answers','docs']);
-function addAnswers(text){const p=parse(text);if(!p.name||!p.answers.length)return null;const pid=person(p.name,p.email,{phone:p.phone});if(p.phone&&!P(pid).phone)put('people',pid,{phone:p.phone});
+function addAnswers(text,from){const p=parse(text);if(!p.name||!p.answers.length)return null;const pid=from||person(p.name,p.email,{phone:p.phone});if(p.phone&&!P(pid).phone)put('people',pid,{phone:p.phone});
   const same=Object.keys(D.returns).find(i=>D.returns[i].pid===pid&&D.returns[i].year===p.year);
   if(same){const c=D.returns[same];put('returns',same,{answers:p.answers,docs:[...p.docs.map(x=>({...x,got:(c.docs||[]).some(y=>y.n===x.n&&y.got)})),...(c.docs||[]).filter(y=>!p.docs.some(x=>x.n===y.n))],log:log(c,'New answers received')});return same}
   const id=make('returns',{pid,year:p.year,answers:p.answers,docs:p.docs,stage:'new',ck:{},fig:{},ask:[],notes:'',log:[entry('Answers added')]});
@@ -95,7 +97,7 @@ const FILE={
   <div class="cols" style="margin-top:0"><div class="stk"><div><h3>Work</h3><ul class="list" style="border:0">${J.map(([k,i])=>{const x=full(k,i);return`<li><button type="button" data-open="${k}/${i}"><b>${{returns:(x.year||'')+(x.amend?' amendment':' tax return'),cos:esc(x.co),jobs:esc(jobFull(x)+(x.co?', '+x.co:'')),utrs:'UTR registration',calls:'Consultation'}[k]}</b><span>${stage(k,x.stage)[1]}</span></button></li>`}).join('')||'<li><p>No work set up yet.</p></li>'}</ul><div class="acts"><button type="button" class="link" data-new="returns">Add a tax return</button><button type="button" class="link" data-new="cos">Add a company return</button><button type="button" class="link" data-new="utrs">Add a UTR registration</button><button type="button" class="link" data-new="jobs">Add other work</button><button type="button" class="link" data-new="calls">Book a consultation</button></div></div>
   <div><h3>Tasks</h3>${taskForm(c.id)}<ul class="tasks">${openTasks().filter(i=>D.tasks[i].pid===c.id).map(i=>taskRow(i)).join('')}</ul></div>
   <div><h3>Emails</h3>${seenHtml(c)}<div id="pmail">${pmailHtml(c)}</div></div>${noteBox(c)}</div>
-  <div class="stk"><div><h3>Details</h3><div class="grid">${inp('name','Name',c.name)}${inp('hello','Name to greet them by',c.hello)}${inp('biz','Business or job',c.biz)}${inp('email','Email',c.email)}${inp('phone','Phone',c.phone)}${sel('status','Status',c.status||'Client',['Client','Prospect','Past'])}${inp('monthly','Monthly fee before VAT (£)',c.monthly,'text',money)}${inp('folder','SharePoint folder link',c.folder)}</div><label>Address<textarea id="i-address" data-k="address" rows="3">${esc(c.address||'')}</textarea></label></div></div></div>${J.length?'':delBtn('client')}`}`}
+  <div class="stk"><div><h3>Details</h3><div class="grid">${inp('name','Name',c.name)}${inp('hello','Name to greet them by',c.hello)}${inp('biz','Business or job',c.biz)}${inp('email','Email',c.email)}${inp('phone','Phone',c.phone)}${sel('status','Status',c.status||'Client',['Client','Prospect','Past'])}${inp('monthly','Monthly fee before VAT (£)',c.monthly,'text',money)}${inp('folder','SharePoint folder link',c.folder)}</div><label>Address<textarea id="i-address" data-k="address" rows="3">${esc(c.address||'')}</textarea></label></div></div></div>${J.length||CA&&CA.has(c.id)?'':delBtn('client')}`}`}
 };
 const pmailHtml=c=>{const m=pmail[c.id];if(!c.email)return'<p style="margin:12px 0 0">Add an email address to see their messages.</p>';if(!m)return mcp?`<button type="button" class="link" data-do="pmail">Show recent emails</button>`:'<button type="button" class="link" data-do="connect">Connect Outlook</button>';if(m.err)return`<p class="err">${esc(m.err)}</p><button type="button" class="link" data-do="pmail">Try again</button>`;if(m.busy)return'<p style="margin:12px 0 0">Getting emails</p>';return`<ul class="mini">${m.list.map(x=>`<li><button type="button" class="link" style="padding:0" data-mail="${esc(x.id)}">${esc(x.subject||'No subject')}</button><br><span>${day(x.receivedDateTime)}</span></li>`).join('')||'<li>Nothing from this address.</li>'}</ul>`};
 
@@ -123,8 +125,10 @@ const SEE={
   <div class="stack"><section><h2>Tax returns</h2><div class="bars">${STAGES.returns.map(([s,l])=>{const x=Object.values(D.returns).filter(c=>c.stage===s).length;return`<button type="button" data-go="returns" data-stage="${s}" class="${x?'':'nil'}"><span>${l}</span><i style="width:${x/mx*100}%"></i><b>${x}</b></button>`}).join('')}</div></section>
   <section><h2>Fees before VAT</h2><dl class="fact"><dt>Monthly fees</dt><dd class="big">${gbp(mon)}</dd><dt>One-off work in progress</dt><dd>${gbp(wip)}</dd><dt>One-off work finished this month${(n=>n?` (${n} with no fee set)`:'')(did.filter(([,c])=>num(c.fee)===null).length)}</dt><dd>${gbp(did.reduce((s,[,c])=>s+(num(c.fee)||0),0))}</dd></dl></section>
   ${Object.keys(D.inv).length?`<section><h2>Invoices</h2><dl class="fact"><dt>Owed, including VAT</dt><dd class="big">${gbp(owed())}</dd><dt>Overdue</dt><dd>${gbp(lateAmt())}</dd></dl><button type="button" class="link" data-go="invoices">Open invoices</button></section>`:''}
+  ${CA&&CA.badge()?`<section><h2>From your clients</h2><ul class="came">${CA.latest(5)}</ul><button type="button" class="link" data-go="area">Open the client area</button></section>`:''}
   <section><h2>Client emails</h2>${mcp?box.err?`<p style="margin:12px 0 0">${esc(box.err)}</p><button type="button" class="link" data-do="mail">Try again</button> <button type="button" class="link" data-do="connect">Connect Outlook</button>`:!box.list?'<p style="margin:12px 0 0">Checking Outlook</p>':`<ul class="mini">${mine.slice(0,4).map(x=>`<li><button type="button" class="link" style="padding:0" data-mail="${esc(x.id)}">${esc(P(who(x)).name)}: ${esc(x.subject)}</button><br><span>${day(x.receivedDateTime)}</span></li>`).join('')||'<li>Nothing waiting from your clients.</li>'}</ul>`:'<button type="button" class="link" data-do="connect">Connect Outlook</button>'}</section>
   <section><h2>Coming up in your calendar</h2>${calHtml(4)}</section></div></div>`},
+ area(){return CA?CA.see():''},
  inbox(){
   const L=(box.list||[]).filter(x=>!box.mine||who(x)||/MY TAX RETURN ANSWERS|tax return answers/i.test(x.subject+x.summary)),o=box.open,p=o&&who(o);
   return head('Inbox','Client emails from Outlook. Replies are saved to your drafts for you to send.',`<div class="acts" style="margin:0"><button type="button" class="btn ghost" data-do="mine">${box.mine?'Show every email':'Show clients only'}</button><button type="button" class="btn ghost" data-do="mail">Refresh</button></div>`)+
@@ -169,7 +173,7 @@ const calHtml=n=>!mcp?'<button type="button" class="link" data-do="connect">Conn
 
 /* Drawing */
 function nav(){const n={returns:Object.values(D.returns).filter(c=>c.stage!=='filed').length,companies:Object.values(D.cos).filter(c=>c.stage!=='filed').length,utr:Object.values(D.utrs).filter(c=>c.stage!=='got').length,consultations:Object.values(D.calls).filter(c=>c.stage==='booked').length,inbox:(box.list||[]).filter(x=>who(x)&&!handled(x.id)).length,access:regWait().length};
-  n.work=openWork().filter(x=>x.d&&days(x.d)<=7).length+openTasks().filter(i=>D.tasks[i].due&&days(at(D.tasks[i].due))<=0).length;n.reminders=loaded?dueRem().a.length:0;n.invoices=invs((x,s)=>s==='late').length;n.checks=act().filter(i=>amlGaps(P(i)).length).length;n.time=myTimer()?'on':0;
+  n.work=openWork().filter(x=>x.d&&days(x.d)<=7).length+openTasks().filter(i=>D.tasks[i].due&&days(at(D.tasks[i].due))<=0).length;n.reminders=loaded?dueRem().a.length:0;n.invoices=invs((x,s)=>s==='late').length;n.checks=act().filter(i=>amlGaps(P(i)).length).length;n.time=myTimer()?'on':0;n.area=CA?CA.badge():0;
   $('#nav').innerHTML=NAV.map(([g,l])=>(g?`<em>${g}</em>`:'')+l.map(([k,t])=>`<button type="button" data-go="${k}" ${view===k?'aria-current="page"':''}>${t}${n[k]?`<span>${n[k]}</span>`:''}</button>`).join('')).join('');const w=$('#nav'),c=$('#nav [aria-current]');if(c&&w.scrollWidth>w.clientWidth)w.scrollLeft=c.offsetLeft-(w.clientWidth-c.offsetWidth)/2}
 const LOCK={out:['Sign in to open the practice desk','Reload the page and sign in.'],no:['This desk is private','Your account doesn\'t have access. Ask Sanjoy for access.']};
 function lock(k){locked=k;loaded=true;document.body.classList.add('locked');$('#offline').hidden=true;$('#main').innerHTML=`<div class="empty"><h1>${LOCK[k][0]}</h1><p>${LOCK[k][1]}</p></div>`}
@@ -180,7 +184,7 @@ function draw(focus){
   if(keep&&$('#reply'))$('#reply').value=keep;
   if(focus){const h=$('#file h2')||$('#main h1');h&&h.focus({preventScroll:true});scrollTo(0,focus==='file'&&innerWidth>900?y:0)}else{if(id&&a!==document.body){const e=document.getElementById(id);e&&e!==document.activeElement&&e.focus({preventScroll:true})}scrollTo(0,y)}
 }
-function go(v,k){if(locked)return;view=v;cur=null;filt=null;showAll=false;perm=null;addKind=v==='add'?k||'':'';if(v!=='add')addPid='';if(v!=='invoices')iv=null;if(v!=='reminders'){pmsay='';soon=false}if(v!=='inbox')box.open=null;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);draw('top')}
+function go(v,k){if(locked)return;if(CA&&view==='area')CA.leave();view=v;cur=null;filt=null;showAll=false;perm=null;addKind=v==='add'?k||'':'';if(v!=='add')addPid='';if(v!=='invoices')iv=null;if(v!=='reminders'){pmsay='';soon=false}if(v!=='inbox')box.open=null;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);draw('top')}
 function open(k,i,tab){if(k==='people')ctab=tab||'main';const same=view===VIEW[k];view=VIEW[k];if(!same)filt=null;cur=i;history.replaceState(null,'','#'+view);draw(same?'file':'top')}
 const here=()=>KIND[view], rec=()=>here()&&cur?D[here()][cur]:null;
 function remail(force){let m,c;if(perm){m=permMail()}else{const k=here();if(!k||!cur||!MAIL[k])return;c=full(k,cur);m=MAIL[k](c)}if(!m||!$('#msg'))return;$('#subj').textContent=m.s;const w=$('#warns');w.innerHTML=m.w.map(x=>`<li>${esc(x)}</li>`).join('');w.hidden=!m.w.length;if(!dirty||force){$('#msg').value=m.b;dirty=false}const r=$('#redo');if(r)r.hidden=!dirty}
@@ -294,9 +298,10 @@ const invTable=(l,nm)=>`<div class="scroll"><table class="cards"><thead><tr><th>
 const invForm=()=>{const x=iv,g=pm().days||14;return`<section class="now" id="ivform"><h3>${x.id?'Edit invoice':'Add an invoice'}</h3><p>Keep the invoice itself where you make it now. This keeps track of what is owed.</p><div class="grid"><label>Client${pickC('iv-pid',x.pid,'Choose a client')}</label><label>Invoice number<input type="text" id="iv-no" value="${esc(x.no??nextNo(Object.values(D.inv)))}" placeholder="INV-0001"></label><label>What it's for<input type="text" id="iv-for" value="${esc(x.for||'')}"></label><label>Amount before VAT (£)<input type="text" id="iv-net" value="${esc(x.net??'')}" ${money}></label><label>Invoice date<input type="date" id="iv-d" value="${esc(x.d||T0())}"></label><label>Payment due<input type="date" id="iv-due" value="${esc(x.due||later(g))}"></label><label>Status<select id="iv-st">${[['','To send'],['sent','Sent'],['paid','Paid'],['void','Cancelled']].map(([a,b])=>`<option value="${a}" ${(x.st||'')===a?'selected':''}>${b}</option>`).join('')}</select></label><label class="tick"><input type="checkbox" id="iv-vat" ${x.vat===false?'':'checked'}><span>Add 20% VAT</span></label></div><div class="acts"><button type="button" class="btn gold" data-do="ivsave">Save</button><button type="button" class="btn ghost" data-do="ivclose">Cancel</button>${x.id?`<button type="button" class="link" data-rem="inv/${x.id}">Delete</button>`:''}</div><p class="say" id="say" role="status"></p></section>`};
 
 /* The client record, in four parts */
-const TABS=[['main','Details'],['repeat','Repeat work'],['checks','Checks'],['money','Money and time']];
+const TABS=[['main','Details'],['area','Client area'],['repeat','Repeat work'],['checks','Checks'],['money','Money and time']];
 const tabBar=c=>`<div class="tabs" role="tablist" aria-label="Client record">${TABS.map(([k,t])=>{const n=k==='checks'?amlGaps(c).length:k==='repeat'?(c.svcs||[]).filter(s=>!s.off).length:0;return`<button type="button" role="tab" aria-selected="${ctab===k}" data-ctab="${k}">${t}${n?` <span class="${k==='checks'?'miss':''}">${n}${k==='checks'?' missing':''}</span>`:''}</button>`}).join('')}</div>`;
 const CT={
+ area:c=>CA?CA.tab(c):'',
  repeat(c){const s=sf,X=SVC[s.t],cs=coNames(c.id),l=c.svcs||[];
   return`<div class="cols" style="margin-top:0"><div><h3>Work that repeats</h3><ul class="svc">${l.map(x=>`<li class="${x.off?'off1':''}"><div><b>${esc(x.t==='other'&&x.what?x.what:SVC[x.t].n)}${x.co?`, ${esc(x.co)}`:''}</b><span>${EVERY[x.every||12]}${num(x.fee)?`, ${gbp(num(x.fee))} before VAT each time`:''}. ${x.off?'Stopped.':`Next: ${esc(upcoming(x,now()))}.`}</span></div><button type="button" class="link" data-svc="off/${x.id}">${x.off?'Start again':'Stop'}</button><button type="button" class="link danger" data-svc="del/${x.id}">Remove</button></li>`).join('')||'<li><div><span>Nothing yet. Add what you do for this client and the desk will create each one when it is due.</span></div></li>'}</ul></div>
   <div><h3>Add repeat work</h3><div class="grid"><label>Type of work<select id="sv-t">${Object.entries(SVC).map(([k,v])=>`<option value="${k}" ${k===s.t?'selected':''}>${v.n}</option>`).join('')}</select></label>${s.t==='other'?`<label>What it is<input type="text" id="sv-what"></label>`:''}${X.co||X.any?`<label>${X.co?'Company':'Company, or leave blank for the client'}<input type="text" id="sv-co" list="sv-cos" value="${X.co&&cs.length===1?esc(cs[0]):''}"><datalist id="sv-cos">${cs.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>`:''}${X.ev.length>1?`<label>How often<select id="sv-every">${X.ev.map(e=>`<option value="${e}">${EVERY[e]}</option>`).join('')}</select></label>`:''}${s.t==='sa'?`<label>${X.from}<select id="sv-from">${[-1,0,1].map(k=>{const y=now().getFullYear()-1-(T0().slice(5)<'04-06'?1:0)+k;return`<option ${k===0?'selected':''}>${taxYear(y)}</option>`}).join('')}</select></label>`:`<label>${X.from}<input type="date" id="sv-from"></label>`}${X.lag?`<label>Days to finish it in<input type="text" id="sv-lag" value="14" inputmode="numeric"></label>`:''}<label>Fee each time, before VAT (£)<input type="text" id="sv-fee" ${money}></label></div><div class="acts"><button type="button" class="btn" data-do="addsvc">Add</button></div><p class="err" id="say" role="status"></p></div></div>`},
@@ -492,7 +497,7 @@ const DO={...PMDO,
  async copy(){try{await navigator.clipboard.writeText($('#msg').value);say(`Copied. Subject: ${$('#subj').textContent}`)}catch{$('#msg').select();say('Your browser blocked the copy. The text is selected, so press Ctrl+C.')}},
  async outlook(c,b){const e=perm?P(perm.i).email:full(here(),cur).email;if(!e){say('There is no email address for this client.');return}b.disabled=true;say('Saving to Outlook');try{await draft(e,$('#subj').textContent,$('#msg').value);say('Saved in your Outlook drafts. Add any attachments, then send it from there.');if(perm&&!P(perm.i)[perm.k]){put('people',perm.i,{[perm.k]:'asked'});const x=$((perm.k==='irv'?'#pi-':'#pa-')+perm.i);if(x)x.value='asked'}}catch(x){say(why(x)+' You can use Copy email instead.')}b.disabled=false},
  mailto(){const e=perm?P(perm.i).email:full(here(),cur).email;if(!e){say('There is no email address for this client.');return}location.href=`mailto:${encodeURIComponent(e).replace('%40','@')}?subject=${encodeURIComponent($('#subj').textContent)}&body=${encodeURIComponent($('#msg').value)}`;say('If no email opened, use Copy email instead.')},
- async connect(c,b){if(!window.OUTLOOK.ready()){say('Outlook isn\'t set up for this desk yet.');return}if(b)b.disabled=true;try{mcp=await window.OUTLOOK.connect();box.err=cal.err='';box.list=cal.list=null;draw();getMail();getCal()}catch(e){if(b)b.disabled=false;say('Outlook wasn\'t connected. Allow the Microsoft window to open, then try again.')}},
+ async connect(c,b){if(!window.OUTLOOK.ready()){say('Outlook isn\'t set up for this desk yet.');return}if(b)b.disabled=true;try{mcp=await window.OUTLOOK.connect();box.err=cal.err='';box.list=cal.list=null;draw();getMail();getCal();if(CA)CA.file(true)}catch(e){if(b)b.disabled=false;say('Outlook wasn\'t connected. Allow the Microsoft window to open, then try again.')}},
  redo(){remail(true)}, adddoc(c){const v=$('#newdoc').value.trim();if(v){put(here(),cur,{docs:[...(c.docs||[]),{n:v,have:false,got:false}]});draw();$('#newdoc').focus()}},
  async del(c,b){if(!b.dataset.s){b.dataset.s=1;b.textContent='Press again to delete for good';return}const k=here(),p=ref(k,cur);clearTimeout(tm[p]);delete Q[p];delete D[k][cur];cur=null;draw('top');if(db)try{await db.doc(p).delete()}catch{}},
  pmail(c){clientMail(c,cur)}, handled(){const d={...((D.prefs.inbox||{}).done||{})},k=key(box.open.id);if(d[k])delete d[k];else d[k]=Date.now();const keep=Object.fromEntries(Object.entries(d).sort((a,b)=>b[1]-a[1]).slice(0,400));pref('inbox',{done:keep});draw()},
@@ -518,7 +523,7 @@ const DO={...PMDO,
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!e.target.closest('.find'))$('#hits').hidden=true;if(!b)return;const s=b.dataset,c=rec();
-  if(pmClick(s,b))return;
+  if(CA&&CA.click(s,b))return;if(pmClick(s,b))return;
   if(s.open){const i=s.open.indexOf('/');shut();open(s.open.slice(0,i),s.open.slice(i+1),s.tab)}
   else if(s.go){const st=s.stage;go(s.go,s.kind);if(st){filt=st;draw()}}
   else if(s.new){addPid=cur;go('add',s.new)}
@@ -534,6 +539,7 @@ document.addEventListener('click',e=>{
   else if(s.do&&DO[s.do])DO[s.do](c,b);
 });
 document.addEventListener('input',e=>{const t=e.target,s=t.dataset;
+  if(CA&&CA.input(t))return;
   if(t.id==='find')showHits();
   else if(s.rm)rm[s.rm]=t.value;
   else if(t.id==='msg'){dirty=true;const r=$('#redo');if(r)r.hidden=false}
@@ -542,7 +548,7 @@ document.addEventListener('input',e=>{const t=e.target,s=t.dataset;
   else if(t.id==='hmyear')hm.o.year=t.value;else if(t.id==='hmcode')hm.o.code=t.value;
   else if(s.k&&cur&&t.tagName!=='SELECT'){const k=here(),c=rec();setK(k,cur,s.k,t.value);if(s.k!=='notes')remail()}});
 document.addEventListener('change',e=>{const t=e.target,s=t.dataset,c=rec();
-  if(pmChange(t,s))return;
+  if(CA&&CA.change(t,s))return;if(pmChange(t,s))return;
   if(t.id==='bringfile'){bring(t.files[0]);return}
   if(t.id==='stage'){if(t.value!==c.stage)move(t.value,t)}
   else if(t.id==='hmfor'){hm={id:t.value,o:null,busy:false,msg:'',text:'',file:null};draw()}
@@ -567,7 +573,9 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(SEE[h]&&h!=
   if(user){const m=await user.me();me=m.id||null;owner=m.isOwner;if(!m.canEdit){lock('no');return}}
   const slow=setTimeout(fail,10000);
   let isReady;const ready=new Promise(f=>{isReady=f});
-  ready.then(getReg);mcpP.then(m=>{mcp=m;if(m){getMail();getCal()}if(loaded)draw()});
+  CA=window.PORTAL({D,P,full,esc,day,short,num,gbp,isoDay,at,iso,first,put,make,rem,pref,log,jobs,workOf,who,draw,nav,draft,why,safe,head,act,coNames,addAnswers,me:()=>me,mcp:()=>mcp,owner:()=>owner,cur:()=>cur,showAll:()=>showAll,
+    idle(){if(!loaded||locked)return;const a=document.activeElement;if((view==='area'||view==='dashboard'||view==='clients'&&ctab==='area')&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#main').contains(a)))draw();else nav()}});
+  ready.then(()=>{getReg();CA.start(db)});mcpP.then(m=>{mcp=m;if(m){getMail();getCal();if(CA)CA.file()}if(loaded)draw()});
   const seen=new Set();
   for(const k of COLS)db.collection(k).onSnapshot(s=>{
     const got={[k]:{}};if(k==='prefs')Object.keys(VC).forEach(v=>{got[v]={}});const old=JSON.stringify(Object.keys(got).map(g=>D[g]));
@@ -577,5 +585,5 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(SEE[h]&&h!=
   },()=>{clearTimeout(slow);fail()});
 })();
 async function names(){if(!user)return;const ids=[...new Set(['returns','cos','jobs','utrs','calls'].flatMap(k=>Object.values(D[k]).flatMap(c=>(c.log||[]).map(l=>l.u))).filter(i=>i&&i!==me&&!(i in NAMES)))];if(!ids.length)return;ids.forEach(i=>{NAMES[i]=''});const p=await user.profiles(ids);ids.forEach(i=>{NAMES[i]=(p[i]||{}).name||''});if(loaded&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))draw()}
-window.__desk={D,hits,todo,plain};
+window.__desk={D,hits,todo,plain,get CA(){return CA}};
 }
